@@ -8,6 +8,9 @@ on:
     branches: ["measure/**", "work/**"]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -64,6 +67,16 @@ jobs:
             echo "## Tests: ${{ steps.tests.outcome }}"
             grep -nE "FAIL|fail|Error|error:|not ok|differs|changed" tests.log | grep -v " ok$" | head -80 | sed 's/^/    /'
           } >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: The test package on branch test-build (not a release: the hub and the site never see it)
+        if: success()
+        run: |
+          mkdir -p /tmp/tb && cp build/release-$REL/vallee.fwsc build/release-$REL/SHA256SUMS /tmp/tb/
+          git config user.name "github-actions[bot]"; git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git fetch --depth 1 origin test-build 2>/dev/null && git checkout -B test-build FETCH_HEAD || git checkout --orphan test-build
+          git rm -rq --cached . 2>/dev/null || true; find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp /tmp/tb/* . && printf 'Vallée %s test build from %s (%s). Not a release.\n' "$REL" "$GITHUB_REF_NAME" "$GITHUB_SHA" > README.txt
+          git add vallee.fwsc SHA256SUMS README.txt && git commit -qm "test build $REL from $GITHUB_SHA" && git push -q -f origin test-build
 
       - name: Keep the logs and the package
         if: always()
