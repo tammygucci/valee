@@ -660,12 +660,50 @@ static int proj_engines_ok(const project_t *q)
                                                     * firmware writes one, a mapped record never holds one */
     return 1;
 }
+#if VALLEE_LITE
+/* (Vallée 1.1) a track on a sound 1.1 no longer has: the CZ-1 and SID engines, SUMMON, a SAMPLE set whose samples are
+ * gone (piano, vibes, flute, sax): the nearest engine's first sound (CZ-1 -> ANALOG, SID -> LOFI, SUMMON -> DRONE, the
+ * SAMPLE sets -> FM6's), as a retired SLICE track goes to FM6: its level, pan, sends, steps and the rest kept */
+static void proj_lite_to(project_t *q, uint32_t k, uint32_t e)
+{
+    uint32_t i;
+    for (i = 0; i < P_COUNT; i++)
+        if (!param_kept(i))
+            q->t[k].p[i] = param_desc_of(e, i)->def;
+    q->t[k].engine = (uint8_t)e;
+    q->t[k].preset = 0;
+    if (e == ENGI_FM6)
+        memcpy(q->fm6[k], FM6_INIT, FM6_PACKED);
+}
+static void proj_lite(project_t *q)
+{
+    uint32_t k, e, changed = 0;
+    for (k = 0; k < NTRK; k++) {
+        e = q->t[k].engine;
+        if (e == ENGI_CZ || e == ENGI_SID || e == ENGI_SUMMON) {
+            proj_lite_to(q, k, e == ENGI_CZ ? 0u : e == ENGI_SID ? 3u : ENGI_DRONE);
+            changed = 1;
+        } else if (e == 4u && (uint32_t)q->t[k].p[P_E0] % SMP_NALL < SMP_NSETS &&
+                   !SMP_SETS[(uint32_t)q->t[k].p[P_E0] % SMP_NALL].nz) {
+            proj_lite_to(q, k, ENGI_FM6);
+            changed = 1;
+        }
+    }
+    if (changed)
+        q->sum = proj_sum(q);
+}
+#endif
 /* n bytes of a stored project (any format) -> q as today's, DIGITAL and SAMPLE PERC tracks converted; 0 = not a
  * project */
 static int proj_import(project_t *q, const void *b, int n)
 {
     uint32_t k;
-    if (!proj_import_any(q, b, n) || !proj_engines_ok(q))
+    if (!proj_import_any(q, b, n))
+        return 0;
+#if VALLEE_LITE
+    proj_lite(q);                                  /* ((Vallée 1.1) CZ-1, SID, SUMMON: the nearest sound kept */
+#endif
+    if (!proj_engines_ok(q))
         return 0;
 #if !FELUCCA_SLICE
     for (k = 0; k < NTRK; k++)                     /* ((Vallée) a SLICE track, SLICE not built (core.h): FM6's own */

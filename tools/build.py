@@ -144,6 +144,8 @@ def generate():
     # (Vallée) the factory samples leave the firmware: the sample area at 0xA0000 (tools/gen_factory_block.py)
     subprocess.run([sys.executable, str(tools / "gen_factory_block.py"), str(GEN / "felucca_samples.h"),
                     str(GEN / "felucca_samples_blob.h"), str(SRC / "build" / "vallee-samples.bin")], check=True)
+    if os.environ.get("VALLEE_LITE", "1") != "0":   # ((Vallée 1.1) the samples are in the firmware: no block to ship
+        (SRC / "build" / "vallee-samples.bin").unlink(missing_ok=True)
 
 
 # ---- update loader
@@ -224,7 +226,7 @@ def write_smk_ldr(ota):
 
 def build_app():
     flags = [*CFLAGS, *BOARD_DEFS[BOARD], "-Ifirmware/hal", "-Ifirmware/src", "-Ibuild/gen",
-             *(["-DSMP_FACT_FLASH=0", "-DVALLEE_LITE=1"] if os.environ.get("VALLEE_LITE") == "1" else
+             *(["-DSMP_FACT_FLASH=0", "-DVALLEE_LITE=1"] if os.environ.get("VALLEE_LITE", "1") != "0" else
                ["-DSMP_FACT_FLASH=1"]),   # (Vallée) the factory samples read from the sample area (eng_sample.c);
              # (VALLEE_LITE) built into the firmware
              # ((Vallée, the SPAMPY sound) as SPAMPY's build: the FM-1's FPU for PROPHET's float kernels (no soft-float

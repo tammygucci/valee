@@ -464,7 +464,7 @@
     <h2 data-t="samples" data-ic="symbol_waves"></h2>
     <p class="dim" data-t="smpHelp"></p>
     <div id="smpslots"></div>
-    <p><button id="factsmp">Write factory samples</button> <progress id="factprog" max="1" value="0" hidden></progress>
+    <p id="factrow" hidden><button id="factsmp">Write factory samples</button> <progress id="factprog" max="1" value="0" hidden></progress>
       <span class="dim">Vallée's built-in samples (the sampled drum kits, piano, vibes, flute, sax). Needed once after
       installing a new firmware; about 30 s. Keep the FM-1 connected until it says done.</span></p>
   </section>
@@ -744,7 +744,8 @@ const parse = {
       }
       if (trailer[r] === 0x58 && trailer[r + 1] === 1) { o.song2 = trailer[r + 2] & 127; r += 3; }   /* (2.0) the song's */
       if (trailer[r] === 0x59 && trailer[r + 1] === 1) { o.cast = trailer[r + 2] & 127; r += 3; }   /* (Skiff Studio) the cast */
-      if (trailer[r] === 0x5A && trailer[r + 1] === 1) o.lanes = trailer[r + 2] & 127;   /* ((Vallée) a step's lanes: 16, last */
+      if (trailer[r] === 0x5A && trailer[r + 1] === 1) { o.lanes = trailer[r + 2] & 127; r += 3; }   /* ((Vallée) a step's lanes: 16 */
+      o.factOut = trailer[r] === 0x56 && trailer[r + 1] === 1;   /* ((Vallée 1.0) the samples outside the firmware: 1.1 has them in */
     }
     o.light = o.light || { tracks: 0, engines: 0 };   /* the tracks that may not play some engines, and those engines */
     return o;
@@ -5644,6 +5645,7 @@ async function smpMixSet(k, i, w, v) {
 }
 
 function renderSamples() {
+  $("factrow").hidden = !(dev && dev.info && dev.info.factOut);   /* ((Vallée) 1.0 only: 1.1's samples are built in */
   const box = $("smpslots");                        /* the tab says when there are no slots (renderPanels) */
   if (!dev || !dev.smp) { box.replaceChildren(); return; }
   const max = SMP.MAX_DATA;

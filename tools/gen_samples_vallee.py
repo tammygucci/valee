@@ -112,7 +112,7 @@ def main(out):
                                  ) + out_s[b:]
     out_s = ("/* (Vallée, the SPAMPY sound) tools/gen_samples_vallee.py: SPAMPY's sets (tools/spampy/gen_samples.py) and "
              "Vallée's SAX in set 3 */\n") + out_s
-    if os.environ.get("VALLEE_LITE") == "1":
+    if os.environ.get("VALLEE_LITE", "1") != "0":
         out_s = lite(out_s)
     Path(out).write_text(out_s)
     print(f"samples (Vallée): SPAMPY {len(spd)} B + SAX {len(sax_data)} B = {len(newdata)} B, {nsets} sets, {n} sounds")

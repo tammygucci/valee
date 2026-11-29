@@ -670,9 +670,11 @@ static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0
         /* ((Vallée) last, after the cast: 56 01, the factory sample block: 1 in place and checked, 0 not, then this
          * build's CRC as 5 x 7 bits. The installer writes the block (SMP_* slot 127) when it is 0; editors before
          * read up to 59 01 and stop) */
+#if SMP_FACT_FLASH                                 /* ((Vallée 1.1) samples built in: no tag, the installer writes nothing */
         ed_b(0x56); ed_b(1); ed_b(smp_fact_ok);
         for (i = 0; i < 5u; i++)
             ed_b(SMP_FACT_CRC >> (7u * i) & 127u);
+#endif
         break;
     }
     case ED_GET:
@@ -785,7 +787,7 @@ static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0
         break;
     case ED_SMP_BEGIN:                                     /* slot -> slot, rc */
     case ED_SMP_ERASE:
-        if (na >= 1u && a[0] == ED_FACT && cmd == ED_SMP_BEGIN && flash_ok) {   /* ((Vallée) the factory block) */
+        if (na >= 1u && a[0] == ED_FACT && SMP_FACT_FLASH && cmd == ED_SMP_BEGIN && flash_ok) {   /* ((Vallée) the factory block) */
             ed_b(ED_FACT);
             ed_b(ed_flash_stop() || ed_fact_begin() ? 1u : 0u);
             break;
@@ -797,7 +799,7 @@ static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0
         break;
     case ED_SMP_WRITE: {                                   /* slot, off (3 x 7 bit), pack7 data -> slot, off, rc */
         uint32_t off, len, rc = 0, took;
-        if (na < 5u || (a[0] >= SMP_USER_SLOTS && a[0] != ED_FACT) || !flash_ok)
+        if (na < 5u || (a[0] >= SMP_USER_SLOTS && (a[0] != ED_FACT || !SMP_FACT_FLASH)) || !flash_ok)
             return;
         off = (uint32_t)a[1] | (uint32_t)a[2] << 7 | (uint32_t)a[3] << 14;
         len = ed_unpack7(a + 4, na - 4u, ed_smp_buf, 256u);
@@ -828,7 +830,7 @@ static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes between F0
         break;
     }
     case ED_SMP_END:                                       /* slot, pack7 header -> slot, rc */
-        if (na >= 2u && a[0] == ED_FACT && flash_ok) {     /* ((Vallée) the factory block) */
+        if (na >= 2u && a[0] == ED_FACT && SMP_FACT_FLASH && flash_ok) {   /* ((Vallée) the factory block) */
             ed_b(ED_FACT);
             ed_b((uint32_t)ed_fact_end(a + 1, na - 1u));
             break;

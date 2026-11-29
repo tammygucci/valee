@@ -78,6 +78,9 @@ _Static_assert(SMP_USER_BASE + SMP_USER_FLASH_SLOTS * SMP_USER_SIZE <= FL_SLOT_H
  * the same bytes built in (SMP_FACT_BLOB). */
 #define SMP_FACT_BASE 0xA0000u
 #define SMP_FACT_MAGIC 0x504D5356u                  /* "VSMP" */
+#ifndef SMP_FACT_FLASH
+#define SMP_FACT_FLASH 0                            /* (Vallée 1.1: built in; tools/build.py says) */
+#endif
 #if SMP_FACT_FLASH
 #define SMP_FACT_IMG() ((const uint8_t *)FM1_XIP(SMP_FACT_BASE))   /* (read after fl_plain_window_init: persist_boot) */
 #else

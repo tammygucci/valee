@@ -80,6 +80,10 @@ _Static_assert(NTRK <= 8 && NPART < VOICES_1CORE && VOICES_2CORE <= NVOICE * NPA
 #define ENGI_WAVETABLE 17u       /* reserved: MORPH plays from 11 (SPAMPY's catalogue) */
 #define ENGI_DRONE 18u
 #define ENGI_FM6 9u              /* FM6 (eng_fm6.c) */
+#ifndef VALLEE_LITE
+#define VALLEE_LITE 1           /* (Vallée 1.1) no SUMMON, ALEMBIC 3, FM6 LAB, CZ-1, SID; the drum samples built into the
+                                 * firmware (one package, nothing written after it). 0: 1.0's build */
+#endif
 #if VALLEE_LITE
 #define NENG_SHOWN 14u
 #else

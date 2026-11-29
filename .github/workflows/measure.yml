@@ -1,17 +1,18 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# (Vallée, measuring only) Build the lite firmware (VALLEE_LITE=1: no SUMMON, ALEMBIC 3, FM6 LAB, CZ-1, SID; the drum
-# samples built in) with the FM-1's own toolchain and report its size against the app slot. Publishes nothing.
-name: Vallée lite size
+# (Vallée) Check a work branch: the firmware with the FM-1's own toolchain, its size against the app slot, the host / UI /
+# web tests, the browser emulator. Publishes nothing (no release, no site); the package is kept as the run's artifact.
+name: Vallée branch check
 
 on:
   push:
-    branches: ["measure/**"]
+    branches: ["measure/**", "work/**"]
   workflow_dispatch:
 
 jobs:
-  measure:
+  check:
     runs-on: ubuntu-latest
     env:
+      REL: "1.1"
       JIELI_TOOLCHAIN: ${{ github.workspace }}/../jieli/toolchain
       AC79_SDK: ${{ github.workspace }}/../fw-AC79_AIoT_SDK
     steps:
@@ -37,20 +38,41 @@ jobs:
       - name: Samples (CC0)
         run: '[ -d assets/samples-cc0 ] || python3 tools/fetch_cc0.py'
 
-      - name: Current firmware (for comparison)
+      - name: Firmware (development build, for the tests)
+        run: FELUCCA_CDC=0 ./build.sh 2>&1 | tee build-dev.log
+
+      - name: Tests (host, UI, web)
+        id: tests
+        continue-on-error: true
+        run: sh tests/run_tests.sh 2>&1 | tee tests.log; exit "${PIPESTATUS[0]:-0}"
+        shell: bash
+
+      - name: Firmware (release)
+        run: ./build.sh --release "$REL" 2>&1 | tee build-rel.log
+
+      - name: Browser emulator and its tests
+        continue-on-error: true
         run: |
-          ./build.sh --release 1.0.2 2>&1 | tee build-full.log
-          rm -rf build/gen build/gen_samples*.cache
+          EMU_PREVIEW=0 EMU_VERSION="v$REL" web/emu/build_clang.sh
+          node web/emu/emu_test.mjs build/emu/felucca.wasm 2>&1 | tee emu.log
 
-      - name: Lite firmware
-        run: VALLEE_LITE=1 ./build.sh --release 1.1 2>&1 | tee build-lite.log
-
-      - name: Sizes
+      - name: Summary
         if: always()
         run: |
-          echo "## Sizes" >> "$GITHUB_STEP_SUMMARY"
-          for f in build-full.log build-lite.log; do
-            echo "### $f" >> "$GITHUB_STEP_SUMMARY"
-            grep -E "^(app|package|samples)|exceeds|FAIL" "$f" | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY" || true
-          done
-          ls -l build/release-1.1/ >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          {
+            echo "## Sizes"; grep -hE "^(app|package)|exceeds" build-rel.log | sed 's/^/    /'
+            echo "## Tests: ${{ steps.tests.outcome }}"
+            grep -nE "FAIL|fail|Error|error:|not ok|differs|changed" tests.log | grep -v " ok$" | head -80 | sed 's/^/    /'
+          } >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Keep the logs and the package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vallee-${{ env.REL }}-check
+          path: |
+            tests.log
+            emu.log
+            build-*.log
+            build/release-${{ env.REL }}/
+            build/ui_new/report.txt

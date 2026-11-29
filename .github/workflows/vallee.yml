@@ -84,7 +84,6 @@ jobs:
           name: vallee-${{ env.REL }}
           path: |
             build/release-${{ env.REL }}/
-            build/vallee-samples.bin
             build/vallee-web.html
 
       - name: Pages artifact
@@ -98,7 +97,6 @@ jobs:
         with:
           files: |
             build/release-${{ env.REL }}/*
-            build/vallee-samples.bin
 
       - name: Firmware with the serial console (a developer's; past the slot it warns, it doesn't fail)
         continue-on-error: true
