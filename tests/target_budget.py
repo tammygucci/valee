@@ -56,7 +56,9 @@ FUNCS = ["analog_render", "digital_render", "digital_render_legacy", "digital_re
 # they are skipped; present, checked against these (their budget lines until the engine was retired in 1.0)
 OPTIONAL = {"digital_render_legacy": 333, "digital_render_custom": 558,   # ((Vallée) digital_render: SPAMPY's, budgeted
             "uac_tap48": 504,           # (absent from a FELUCCA_UAC_48K=0 or FELUCCA_UAC=0 build)
-            "slice_render": 453, "slc_rev": 120}   # ((Vallée) absent without FELUCCA_SLICE=1, core.h: its default)
+            "slice_render": 453, "slc_rev": 120,   # ((Vallée) absent without FELUCCA_SLICE=1, core.h: its default)
+            "cz_native_render": 1403, "cz_native_block": 657, "sid_render": 1148}   # ((Vallée 1.1) CZ-1, SID: only
+                                                                                     # in VALLEE_LITE=0's build
 TOL = 0.10                      # exact (no noise): small edits pass, a grown render loop does not
 DIV_W = 8                       # a divide weighs 1 + 8 instructions
 NEST = 4                        # an instruction in a loop inside a loop weighs 4, two deep 16, ...

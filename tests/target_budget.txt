@@ -81,8 +81,5 @@ wt_render 110
 p5_render 50
 p5_block 281
 p5_samples 7446
-cz_native_render 1403
-cz_native_block 657
-sid_render 1148
 obv_render 2664
 drone_render 145
