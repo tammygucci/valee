@@ -21,7 +21,8 @@ On top of that it adds:
 
 Since 1.1 the `.fwsc` is the whole of Vallée, samples included: it installs from anywhere in one step. SUMMON, ALEMBIC 3
 (MEDIUM), FM6 LAB, the CZ-1 and SID engines and the sampled piano, vibes, flute and sax made room for it; a song that used
-them opens with those tracks on the nearest sound (CZ-1 ANALOG, SID LOFI, SUMMON DRONE).
+them opens with those tracks on the nearest sound (CZ-1 ANALOG, SID LOFI, SUMMON DRONE; the sampled piano, vibes,
+sax and flute DIGITAL M1 PIANO, MARIMBA, ANALOG JP8 BRASS and PAN FLUTE).
 
 Vallée's first start sets the look it is made for, once, on a new unit and over Skiff's settings alike: THEME XENO,
 LARGE OFF (its big cards hide the deck and the creatures), ANIM ON, PLAYHEAD THEME, BPM LOCK ON (SELECT on HOME opens

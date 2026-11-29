@@ -848,10 +848,15 @@ int main(void)
         a.motion.event[1] = (motion_event_t){.place = 2u << 6 | 5u, .id = P_REV, .value = 60};         /* track 3: a send: stays */
         a.motion.event[2] = (motion_event_t){.place = 0u << 6 | 3u, .id = P_E4, .value = 70};          /* track 1: stays */
         a.sum = proj_sum(&a);
+#if VALLEE_LITE                                 /* ((1.1) set 2's samples gone: DIGITAL MARIMBA (PROJ_SND_AT) */
+#define LITE_T0(c) ((c).t[0].engine == ENGI_DIGITAL && (c).t[0].preset == PROJ_SND_AT + 2u)
+#else
+#define LITE_T0(c) ((c).t[0].engine == ENGI_SAMPLE && (c).t[0].p[P_E0] == 2)
+#endif
 #define PERC_OK(c) ((c).t[2].engine == ENGI_DRUM && (c).t[2].preset == 0u && !memcmp(&(c).t[2].p[P_E0], KIT, sizeof KIT) && \
                     !memcmp((c).t[2].p, a.t[2].p, P_E0 * sizeof(int16_t)) && \
                     !memcmp((c).t[2].step, a.t[2].step, sizeof a.t[2].step) && \
-                    (c).t[0].engine == ENGI_SAMPLE && (c).t[0].p[P_E0] == 2 && (c).t[1].engine == ENGI_SAMPLE)
+                    LITE_T0(c) && (c).t[1].engine == ENGI_SAMPLE)
         ok = proj_pack(&st, &a) && proj_import(&c, &st, sizeof st);
         bad += check("FUN8 with a SAMPLE PERC track: DRUM's kit, the rest of the sound and the steps kept", ok && PERC_OK(c) &&
                      1);   /* ((Vallée) DRUM's sounds SPAMPY's kits now: the converter's KIT values as Skiff had them */

@@ -202,6 +202,7 @@ static const proj_fmt_t PROJ_SKF3 = {PROJ_MAGIC3, PROJ_STORE3, 6u, PROJ_SCENES, 
  * mix and the rest kept. Vallée 0.9.1 and Skiff read the mark as no chords (the block not found there) */
 #define PROJ_ERA_MARK 0x53u                    /* ('S') */
 #define PROJ_NEW_ENG 0xFDu                     /* preset byte: the engine's first sound (an old project's mapped track) */
+#define PROJ_SND_AT 0xC0u                      /* ((1.1) preset byte 0xC0 + k: the engine's sound k (a SAMPLE track mapped) */
 /* (Skiff 2.0, Tier B: design/TIER_B.md 5) "SKF4": 2560 bytes, the parameters by stored id (core.h sid_put): one added
  * or moved never shifts the others. 8 the layout (PROJ_LAYOUT4; another is not one this firmware reads), 9 flags (0);
  * from 10 (PROJ_ENT4) the lists, 4 bytes an entry (pattern id + 1 or PAT_REST, the REPS byte, the entry's sound: #30's,
@@ -669,7 +670,7 @@ static uint32_t eng_v11(uint32_t e)
 }
 /* a project's tracks and its entries' sounds on those engines: mapped as proj_from_skiff maps Skiff's (the new
  * engine's first sound, its values at the new engine's defaults; the mix, the steps and the rest kept). A SAMPLE track
- * on a set whose samples are gone stays SAMPLE (the plain tone and its notice, as ever) */
+ * on a set whose samples are gone (piano, vibes, flute, sax) gets the nearest synth sound (PROJ_SND_AT) */
 static void proj_lite(project_t *q)
 {
     uint32_t t, e, i, ne, changed = 0;
@@ -680,6 +681,20 @@ static void proj_lite(project_t *q)
             for (i = P_E0; i < P_COUNT && i < P_E0 + 8u; i++)
                 q->t[t].p[i] = param_desc_of(ne, i)->def;
             q->t[t].preset = PROJ_NEW_ENG;
+            q->t[t].user = 0;
+            changed = 1;
+        } else if (ne == ENGI_SAMPLE && (uint32_t)q->t[t].p[P_E0] % SMP_NALL < SMP_NSETS &&
+                   (uint32_t)q->t[t].p[P_E0] % SMP_NALL != SMP_SET_PERC &&   /* (SET 4, the old PERC: DRUM's, on load) */
+                   !SMP_SETS[(uint32_t)q->t[t].p[P_E0] % SMP_NALL].nz) {
+            /* a set whose samples are gone: the nearest synth sound (PIANO DIGITAL M1 PIANO, VIBES DIGITAL MARIMBA,
+             * SAX ANALOG JP8 BRASS, FLUTE ANALOG PAN FLUTE; every one fine on a light track) */
+            uint32_t si = (uint32_t)q->t[t].p[P_E0] % SMP_NALL;
+            uint32_t to = si == 3u || si == 5u ? ENGI_ANALOG : ENGI_DIGITAL;
+            uint32_t k = si == 2u ? 2u : si == 3u ? 10u : si == 5u ? 7u : 14u;
+            q->t[t].engine = (uint8_t)to;
+            for (i = P_E0; i < P_COUNT && i < P_E0 + 8u; i++)
+                q->t[t].p[i] = param_desc_of(to, i)->def;
+            q->t[t].preset = (uint8_t)(PROJ_SND_AT + k);
             q->t[t].user = 0;
             changed = 1;
         }
@@ -1741,7 +1756,7 @@ static int project_restore_runtime(const project_t *input)
             const param_desc_t *d = param_desc_of(e, i);
             t->p[i] = (int16_t)param_fit(d, s->p[i]);
         }
-        t->preset = (uint8_t)(ENGINES[e]->npresets ? (s->preset >= PROJ_NEW_ENG ? 0u : s->preset) % ENGINES[e]->npresets : 0u);
+        t->preset = (uint8_t)(ENGINES[e]->npresets ? (s->preset >= PROJ_SND_AT ? 0u : s->preset) % ENGINES[e]->npresets : 0u);
 #if FELUCCA_LEGACY
         memcpy(t->step, s->step, sizeof t->step);
         proj_steps(t->step);
@@ -1768,7 +1783,10 @@ static int project_restore_runtime(const project_t *input)
         if (p->t[k].preset == PROJ_DEF_SOUND) {
             apply_preset_to(t, TRK_DEF[k][1]);
             track_defaults_steps(t);
-        } else if (p->t[k].preset == PROJ_NEW_ENG)       /* ((Vallée, the SPAMPY sound) an old project's mapped track: */
+        } else if (p->t[k].preset >= PROJ_SND_AT && p->t[k].preset < PROJ_SND_AT + 0x30u &&
+                   p->t[k].preset - PROJ_SND_AT < ENGINES[p->t[k].engine % NENGINES]->npresets)   /* ((1.1) a SAMPLE */
+            apply_preset_to(t, p->t[k].preset - PROJ_SND_AT);   /* track mapped: its synth sound, the rest kept */
+        else if (p->t[k].preset == PROJ_NEW_ENG)       /* ((Vallée, the SPAMPY sound) an old project's mapped track: */
             apply_preset_to(t, eng_first_sound(p->t[k].engine));   /* its new engine's first sound, the mix and patterns kept */
 #if FELUCCA_LEGACY
         else if (p->t[k].preset == PROJ_DEF_KEEP) {     /* the steps, LEVEL PAN MUTE, LEN DIV SWING GATE kept */

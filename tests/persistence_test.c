@@ -750,6 +750,35 @@ static int gen_chords_test(void)
                  ok);
 }
 
+#if VALLEE_LITE
+/* (Vallée 1.1) a 1.0 project with SAMPLE tracks on the melodic sets 1.1 dropped: each loads as the nearest synth sound
+ * (PIANO M1 PIANO, VIBES MARIMBA, SAX JP8 BRASS, FLUTE PAN FLUTE), its level kept; GM KIT stays SAMPLE */
+static int lite_sample_test(void)
+{
+    static project_t pj, back;
+    static project_store_t w;
+    static const uint8_t SET[5] = {0, 2, 3, 5, 7};
+    static const char *const NAME[5] = {"M1 PIANO", "MARIMBA", "JP8 BRASS", "PAN FLUTE", "GM KIT"};
+    static const uint8_t ENG[5] = {ENGI_DIGITAL, ENGI_DIGITAL, ENGI_ANALOG, ENGI_ANALOG, ENGI_SAMPLE};
+    uint32_t k;
+    int ok;
+    reset();
+    project_capture(&pj);
+    for (k = 0; k < 5u; k++) {
+        pj.t[k].engine = ENGI_SAMPLE;
+        pj.t[k].preset = 0;
+        pj.t[k].p[P_E0] = SET[k];
+        pj.t[k].p[P_LEVEL] = (int16_t)(60 + k);
+    }
+    pj.sum = proj_sum(&pj);
+    ok = proj_pack4(&w, &pj) && proj_import(&back, w.raw, (int)PROJ_STORE4) && project_restore_runtime(&back) == 0;
+    for (k = 0; k < 5u; k++)
+        ok &= trk[k].eng_req == ENG[k] && str_eq(ENGINES[ENG[k]]->presets[trk[k].preset].name, NAME[k]) &&
+              trk[k].p[P_LEVEL] == (int16_t)(60 + k);
+    return check("(Vallée 1.1) a 1.0 project's SAMPLE piano, vibes, sax, flute: the nearest synth sounds, the mix "
+                 "kept; GM KIT stays", ok);
+}
+#endif
 /* ((Vallée, the SPAMPY sound) a project of before (Skiff's engine numbers, no 'S' mark): its tracks and entries mapped,
  * DRUM's and SUMMON's sounds kept, the others the new engine's first; a project of now: as saved */
 static int skiff_era_test(void)
@@ -1215,6 +1244,9 @@ int main(int argc, char **argv)
     bad += cpu2_once_test();
 #if !FELUCCA_LEGACY
     bad += gen_chords_test() + skiff_era_test();
+#if VALLEE_LITE
+    bad += lite_sample_test();
+#endif
 #endif
     if (argc > 1)
         bad += old_unit_test(argv[1]);
