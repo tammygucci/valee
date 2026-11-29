@@ -9,8 +9,11 @@ installs in one step from the Vallée installer, The Firmware Hub, M-Flasher or 
   ones), GM KIT, thirteen synth engines, GEN, THE SPELL, ALEMBIC, the themes and the intro.
 - **Gone, to make room:** SUMMON, ALEMBIC 3 (MEDIUM: cassette, tape, VHS, vinyl), FM6 LAB (EDIT > OPERATOR and ALL
   OPS; FM6's sounds stay), the CZ-1 and SID engines, and the sampled PIANO, VIBES, LOFI FLUTE, SAX and DARK SAX.
-- **Your songs open.** A track on a sound that is gone moves to the nearest one (CZ-1 to ANALOG, SID to LOFI, SUMMON
-  to DRONE, a sampled melodic sound to FM6), its steps, level, pan and sends kept.
+- **Your songs open.** A track on an engine that is gone moves to the nearest one (CZ-1 to ANALOG, SID to LOFI, SUMMON
+  to DRONE), its steps, level, pan and sends kept. A track on a sampled melodic sound that is gone plays a plain tone
+  until you pick another sound.
+- Track 5 now starts as DIGITAL MARIMBA (VIBES is gone), and SAMPLE starts on the drum kit. GEN: AKASHA's flute is
+  now ANALOG PAN FLUTE, LEMURIA's sax is OBERVAVE HORN SECT. Every other sound plays exactly as in 1.0.2.
 - The editor's **Write factory samples** button shows only for 1.0, which kept its samples outside the firmware.
 
 ## 1.0.2
