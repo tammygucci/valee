@@ -209,8 +209,8 @@ static uint32_t eng_step(uint32_t e, int32_t dir)
  * NHEAVY). The one rule: picking, presets, user presets, the editor, projects ask it */
 static int eng_allowed(uint32_t k, uint32_t e)
 {
-    return k < NHEAVY || (e % NENGINES != ENGI_PROPHET && e % NENGINES != ENGI_CZ && e % NENGINES != ENGI_SID &&
-                          e % NENGINES != ENGI_OBERVAVE);   /* ((Vallée) SLOOP's big part state: the heavy area only) */
+    return k < NHEAVY || (e % NENGINES != ENGI_PROPHET && ((e % NENGINES != ENGI_CZ && e % NENGINES != ENGI_SID) ||
+                          VALLEE_LITE) && e % NENGINES != ENGI_OBERVAVE);   /* ((1.1) CZ-1, SID: none to refuse */   /* ((Vallée) SLOOP's big part state: the heavy area only) */
 }
 /* ((Vallée, the SPAMPY sound) the engine the audio plays for a track: what it asks for, unless that may not play there
  * (a light track and one of SLOOP's big engines, whichever path asked: MIDI, a store, the editor): then a reserved
@@ -235,7 +235,11 @@ static uint32_t eng_step_for(uint32_t k, uint32_t e, int32_t dir)   /* eng_step 
  * picks were trimmed from its list, so it plays those engines' plain settings): ANALOG JP8 PAD, RHODES, LOFI CHIP CHORD,
  * then Vallée's DRUM, SAMPLE VIBES, DRUM */
 /* ((Vallée, the SPAMPY sound) DRUM's power-on kit SPAMPY's: 808 (its sound 5, DRUM_PRESETS) */
+#if VALLEE_LITE                                    /* ((1.1) VIBES gone: T5 DIGITAL MARIMBA, the nearest */
+static const uint8_t TRK_DEF[NPART][2] = {{0, 11}, {1, 0}, {3, 4}, {ENGI_DRUM, 5}, {1, 2}, {ENGI_DRUM, 5}};
+#else
 static const uint8_t TRK_DEF[NPART][2] = {{0, 11}, {1, 0}, {3, 4}, {ENGI_DRUM, 5}, {ENGI_SAMPLE, 0}, {ENGI_DRUM, 5}};
+#endif
 /* an engine's first sound for a track mapped to it (an old project's, project.c PROJ_NEW_ENG): DRUM's power-on kit (808:
  * no factory samples needed), the others' first */
 static uint32_t eng_first_sound(uint32_t e) { return e == ENGI_DRUM ? 5u : 0u; }

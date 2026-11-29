@@ -171,10 +171,10 @@ int main(void)
     }
     /* ((Vallée, the SPAMPY sound) mixes of SPAMPY's engines, the big ones (PROPHET CZ SID OBERVAVE) on T1..T4 */
     sc[n++] = (scen_t){"mix: PROPHET FM6 ANALOG DRUM VOICE FM6", {ENGI_PROPHET, ENGI_FM6, 0, ENGI_DRUM, 5, ENGI_FM6}, {1, 4, 7, 0, 2, 6}, 0};
-    sc[n++] = (scen_t){"mix: OBERVAVE MORPH CZ SID VOICE DRONE", {ENGI_OBERVAVE, ENGI_NOISE, ENGI_CZ, ENGI_SID, 5, ENGI_DRONE}, {1, 4, 2, 1, 3, 0}, 0};
+    sc[n++] = (scen_t){"mix: OBERVAVE MORPH CZ SID VOICE DRONE", {ENGI_OBERVAVE, ENGI_NOISE, VALLEE_LITE ? ENGI_PROPHET : ENGI_CZ, VALLEE_LITE ? 0 : ENGI_SID, 5, ENGI_DRONE}, {1, 4, 2, 1, 3, 0}, 0};
     sc[n++] = (scen_t){"mix: TRIO WHEEL PHASE FM6 WHEEL SAMPLE", {6, 7, 2, ENGI_FM6, 7, ENGI_SAMPLE}, {1, 2, 5, 3, 2, 1}, 0};
     sc[n++] = (scen_t){"mix: PROPHET morph + DRUM DIGITAL ..", {ENGI_PROPHET, ENGI_DRUM, 1, ENGI_OBERVAVE, ENGI_DRUM, 3}, {2, 1, 3, 5, 0, 1}, 1};
-    sc[n++] = (scen_t){"mix: SAMPLE CZ OBERVAVE PHASE MORPH DRUM", {ENGI_SAMPLE, ENGI_CZ, ENGI_OBERVAVE, 2, ENGI_NOISE, ENGI_DRUM}, {2, 1, 3, 4, 0, 1}, 0};
+    sc[n++] = (scen_t){"mix: SAMPLE CZ OBERVAVE PHASE MORPH DRUM", {ENGI_SAMPLE, VALLEE_LITE ? ENGI_PROPHET : ENGI_CZ, ENGI_OBERVAVE, 2, ENGI_NOISE, ENGI_DRUM}, {2, 1, 3, 4, 0, 1}, 0};
     for (i = 0; i < n; i++) {
         uint64_t ref;
         uint32_t m, bad = 0, quiet = 0, taken = 0, took = 0;

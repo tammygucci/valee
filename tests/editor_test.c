@@ -192,11 +192,15 @@ static int preferences(void)
     uint8_t a[4] = {0, 0, 0, 0};                          /* ((Vallée) THEME: 0, XENO, the only one) */
     reset();
     uint32_t n = request(ED_INFO, a, 0);
+#if SMP_FACT_FLASH
     bad += check("INFO (Vallée) the factory samples last: 56 01, in place (the built-in block), this build's CRC",
         host_wire[n - 9] == 0x56 && host_wire[n - 8] == 1 && host_wire[n - 7] == 1 &&
         (host_wire[n - 6] | host_wire[n - 5] << 7 | host_wire[n - 4] << 14 | host_wire[n - 3] << 21 |
          (uint32_t)host_wire[n - 2] << 28) == SMP_FACT_CRC);
     n -= 8u;                                              /* (the tags before it, as they were) */
+#else
+    bad += check("INFO (Vallée 1.1) no factory sample tag (56): the samples are in the firmware", host_wire[n - 9] != 0x56);
+#endif
     bad += check("INFO (Vallée) the lanes then: 5A 01 16 (SPAMPY's 16, a step's 20 bytes)",
         host_wire[n - 4] == 0x5A && host_wire[n - 3] == 1 && host_wire[n - 2] == NLANE);
     n -= 3u;

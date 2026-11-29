@@ -778,9 +778,14 @@ static int skiff_era_test(void)
     w.raw[at] = w.raw[at + 1u] = 0;                       /* a record of before: no mark */
     sum = proj_hash(w.raw, PROJ_STORE4 - 4u); memcpy(w.raw + PROJ_STORE4 - 4u, &sum, 4);
     ok &= proj_unpack4(&back, w.raw);
+#if VALLEE_LITE
+    proj_lite(&back);                                     /* ((1.1) as proj_import does next: SUMMON gone, DRONE's first */
+    ok &= back.t[2].engine == ENGI_DRONE && back.t[2].preset == PROJ_NEW_ENG;
+#else
+    ok &= back.t[2].engine == ENGI_SUMMON && back.t[2].preset == 2u && back.t[2].p[P_E0] == 3;
+#endif
     ok &= back.t[0].engine == ENGI_FM6 && back.t[0].preset == 3u &&   /* (FM6: kept) */
           back.t[1].engine == ENGI_NOISE && back.t[1].preset == PROJ_NEW_ENG &&
-          back.t[2].engine == ENGI_SUMMON && back.t[2].preset == 2u && back.t[2].p[P_E0] == 3 &&
           back.t[3].engine == ENGI_DRUM && back.t[3].preset == PROJ_NEW_ENG &&
           back.t[4].engine == ENGI_DRUM && back.t[4].preset == PROJ_NEW_ENG &&
           back.t[5].engine == 0u && back.t[5].preset == PROJ_NEW_ENG;
@@ -788,7 +793,7 @@ static int skiff_era_test(void)
           back.snd[3][2][1] == 5u;
     ok &= project_restore_runtime(&back) == 0 && trk[0].eng_req == ENGI_FM6 && trk[0].preset == 3u &&
           trk[3].eng_req == ENGI_DRUM && trk[3].p[P_E0] == ENGINES[ENGI_DRUM]->presets[5].e[0] &&
-          trk[2].eng_req == ENGI_SUMMON;
+          trk[2].eng_req == (VALLEE_LITE ? ENGI_DRONE : ENGI_SUMMON);
     for (i = 0; i < NTRK; i++)
         ok &= eng_ok(trk[i].eng_req);
     return check("(Vallee) a project of the Skiff engines: mapped (SAMPLE FM6 SUMMON kept, the others, DRUM too, the new engine's first); "

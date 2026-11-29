@@ -53,7 +53,7 @@ async function editorMock() {
   const info = E.parse[E.CMD.INFO](await rq(E.req.info()));
   ok(info.nengines === 21 && info.engines.join() === m.tables.ENG.map((e) => e.name).join() && info.engines[1] === "DIGITAL" &&
      info.engines[8] === "-" && info.engines[9] === "FM6" && info.engines[13] === "PROPHET" && info.engines[19] === "DRUM" &&
-     info.engines[20] === "SUMMON" && info.pcount === 197 && info.pe0 === 189,
+     info.engines[20] === "-" && info.pcount === 197 && info.pe0 === 189,   /* ((1.1) SUMMON, CZ-1, SID gone) */
     "editor: INFO ((Vallée, the SPAMPY sound) 21 engines by SPAMPY's numbers; P_COUNT 197, P_E0 189 from its wide-ids tag)");
   {
     /* (Skiff 1.3) wide ids: a track id from 128 on ((2.0) E0..E7 since P_E0 135, after the lane pans 127..134; (2.1) P_E0
@@ -413,11 +413,11 @@ async function editorSamplePresets() {
   const set = E.parse[C.DESC](await rq(E.req.desc(0, info.pe0)));
   /* ((Vallée, the SPAMPY sound) SPAMPY's sets by its numbers (PIANO 0, VIBES 2, FLUTE 5, PERC 7; Vallée's SAX in 3) and
      its sounds VIBES, LOFI FLUTE, GM KIT, then Vallée's SAX, DARK SAX; every set plays itself */
-  ok(eq(names.names, ["VIBES", "LOFI FLUTE", "GM KIT", "SAX", "DARK SAX"]) &&
-     eq(set.names, ["PIANO", "EMPTY", "VIBES", "SAX", "EMPTY", "FLUTE", "EMPTY", "PERC"]),
-    "SAMPLE: SPAMPY's sets (and SAX in 3), its sounds then SAX and DARK SAX");
-  const s3 = E.parse[C.SET](await rq(E.req.set(0, info.pe0, 3))), p4 = E.parse[C.PRESET](await rq(E.req.preset(4, 4)));
-  ok(s3.value === 3 && p4.engine === 4 && p4.preset === 4, "SAMPLE: SET 3 is SAX, preset 4 DARK SAX (no alias, no redirect)");
+  /* ((Vallée 1.1) PERC alone, built into the firmware: GM KIT its one sound */
+  ok(eq(names.names, ["GM KIT"]) && eq(set.names, ["EMPTY", "EMPTY", "EMPTY", "EMPTY", "EMPTY", "EMPTY", "EMPTY", "PERC"]),
+    "SAMPLE: (1.1) PERC alone, its one sound GM KIT");
+  const s7 = E.parse[C.SET](await rq(E.req.set(0, info.pe0, 7))), p0 = E.parse[C.PRESET](await rq(E.req.preset(4, 0)));
+  ok(s7.value === 7 && p0.engine === 4 && p0.preset === 0, "SAMPLE: SET 7 is PERC, preset 0 GM KIT (no alias, no redirect)");
   await rq(E.req.preset(19, 0));
   const kitD = E.parse[C.DESC](await rq(E.req.desc(0, info.pe0)));
   const kitSet = [];
@@ -1380,10 +1380,11 @@ async function editorTracks() {
   const info = E.parse[C.INFO](await rq(E.req.info()));
   const tr = E.parse[C.TRACK](await rq(E.req.track()));
   ok(info.ntrk === 6 && tr.sel === 0 && tr.ntrk === 6 && tr.tracks[0].engine === 0 && tr.tracks[1].engine === 1
-    && tr.tracks[3].engine === 19 && tr.tracks[3].preset === 5 && tr.tracks[4].engine === 4 && tr.tracks[4].preset === 0
-    && tr.tracks[5].engine === 19, "tracks: INFO NTRK, TRACK lists 6 parts (2: DIGITAL RHODES; 4: DRUM 808; 5 VIBES, 6 DRUM 808)");
+    && tr.tracks[3].engine === 19 && tr.tracks[3].preset === 5 && tr.tracks[4].engine === 1 && tr.tracks[4].preset === 2
+    && tr.tracks[5].engine === 19, "tracks: INFO NTRK, TRACK lists 6 parts (2: DIGITAL RHODES; 4: DRUM 808; 5 (1.1) MARIMBA, 6 DRUM 808)");
   {   /* (Skiff phase 6) INFO 54: the light tracks and the engines they may not play; MOTION's track bound is INFO's */
-    const heavy = ["PROPHET", "CZ-1", "SID", "OBERVAVE"].reduce((a, n) => a | 1 << info.engines.indexOf(n), 0);   /* ((Vallée) SLOOP's big ones */
+    const heavy = ["PROPHET", "CZ-1", "SID", "OBERVAVE"].filter((n) => info.engines.includes(n))
+      .reduce((a, n) => a | 1 << info.engines.indexOf(n), 0);   /* ((Vallée) SLOOP's big ones ((1.1) those still there) */
     let threw = false;
     try { E.req.motion(6, 0, {}, info.ntrk); } catch (_) { threw = true; }
     ok(info.light.tracks === 0x30 && info.light.engines === heavy && E.req.motion(5, 0, {}, info.ntrk)[1][0] === 5 && threw,

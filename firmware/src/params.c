@@ -91,8 +91,13 @@ static const char *const N_MDST[] = {"OFF", "PITCH", "CUT", "SHP", "AMP", "PAN",
                                      "DEPTH", "VEL", "TIME"};   /* ((1.3) the LFO's depth; at a note: VEL, TIME) */
 /* ((Vallée, the SPAMPY sound) the engines' names by SPAMPY's numbers (engines.c ENGINES[]; "-" the reserved ones) */
 static const char *const N_ENGNAME[] = {"ANALOG", "DIGITAL", "PHASE", "LOFI", "SAMPLE", "VOICE", "TRIO", "WHEEL", "-", "FM6",
+#if VALLEE_LITE                                 /* ((1.1) CZ-1, SID, SUMMON gone: reserved */
+                                        "-", "MORPH", "-", "PROPHET", "-", "-", "OBERVAVE", "-", "DRONE", "DRUM",
+                                        "-"};
+#else
                                         "-", "MORPH", "-", "PROPHET", "CZ-1", "SID", "OBERVAVE", "-", "DRONE", "DRUM",
                                         "SUMMON"};
+#endif
 _Static_assert(NELEM(N_ENGNAME) == NENGINES, "an ENGINE name per engine");
 
 #define PD(l, f, mn, mx, df) {l, 0, mn, mx, df, f, 0}

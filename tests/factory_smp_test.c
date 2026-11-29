@@ -8,6 +8,13 @@
 #define EDITOR_TEST_NO_MAIN 1
 #define SMP_FACT_IMG() ((const uint8_t *)&host_samples[0][0])
 #include "editor_test.c"
+#if VALLEE_LITE
+int main(void)
+{
+    puts("factory sample block: skipped (Vallée 1.1: the samples are built into the firmware)");
+    return 0;
+}
+#else
 
 static int sample_plays(void)                      /* a SAMPLE note on set 0: 1 its sample, 0 the sine */
 {
@@ -122,3 +129,4 @@ int main(void)
     printf("%s\n", bad ? "FACTORY SAMPLE TEST FAILED" : "factory sample test passed");
     return bad != 0;
 }
+#endif

@@ -824,6 +824,11 @@ enum { S_HOME, S_HOME_IDLE, S_MESSAGE, S_MESSAGE_KEY, S_MESSAGE_NOFILE, S_PRESET
        S_ALEM3, S_ALEM3_CASST, S_ALEM3_TAPE, S_ALEM3_VHS, S_ALEM3_VINYL,                               /* .. ALEMBIC 3 */
        S_MENU_FX, S_WORLD_FX,                                                                       /* (Vallée) MENU > FX, a key held */
        S_MOCK_HOME, S_MOCK_PRESETS, S_MOCK_SEQ, S_MOCK_DRUM, S_MOCK_MIXER, S_MOCK_DIALOG, S_MOCK_MENU, S_COUNT };
+/* ((Vallée 1.1) the screens of what is gone: FM6 LAB's, ALEMBIC 3's */
+static int s_gone(uint32_t s)
+{
+    return VALLEE_LITE && ((s >= S_FM_TONE && s <= S_FM_INIT) || (s >= S_ALEM3 && s <= S_ALEM3_VINYL));
+}
 static const char *const S_NAME[S_COUNT] = {"home", "home_idle", "message", "message_key", "message_nofile", "presets", "presets_nofav", "user",
     "project", "lanes", "step", "pattern", "chance", "motion", "drum",
     "drum_hand", "drum_cym", "mixer", "mixer_pan", "env", "mod_env", "lfo", "mod", "fx", "slicer", "dly", "scl", "chord", "chord_wide", "chord_off", "chord_kit", "arp",
@@ -1536,6 +1541,9 @@ static void setup(int s)
     case S_FM_PITCH:                                /* and its LFO (FADE); INIT's bare sine */
     case S_FM_LFO:
     case S_FM_INIT: {
+#if VALLEE_LITE
+        break;                                      /* ((1.1) FM6 LAB gone: s_gone) */
+#else
         static const uint8_t HOT[7] = {0, 2, 2, 0, 1, 2, 0xFF}, OP[7] = {3, 3, 1, 3, 0, 0, 0};
         static const uint8_t WIN[7] = {FMW_TONE, FMW_ENV1, FMW_KEYS, FMW_ALGO, FMW_PITCH1, FMW_LFO, FMW_TONE};
         uint32_t i = s - S_FM_TONE, tr = trk_index(TSEL);
@@ -1557,11 +1565,16 @@ static void setup(int s)
         fm_ui[i < 3u || s == S_FM_INIT ? 1 : 2] = WIN[i];
         ui.hot_col = HOT[i] & 3u; ui.hot_t = HOT[i] == 0xFFu ? 0 : 30;
         break;
+#endif
     }
     case S_DX_SOUND:                                /* ((Vallée, the SPAMPY sound) DRUM-X retired: CZ-1, SID, MORPH's */
     case S_DX_SOUND2:                               /* EDIT 1, a knob just turned */
     case S_DX_SOUND3:
+#if VALLEE_LITE                                    /* ((1.1) CZ-1, SID gone: PROPHET's EDIT 2, OBERVAVE's EDIT 1 */
+        eng(s == S_DX_SOUND ? ENGI_PROPHET : s == S_DX_SOUND2 ? ENGI_OBERVAVE : ENGI_NOISE);
+#else
         eng(s == S_DX_SOUND ? ENGI_CZ : s == S_DX_SOUND2 ? ENGI_SID : ENGI_NOISE);
+#endif
         go_title(s == S_DX_SOUND ? "EDIT 2" : "EDIT 1");   /* (CZ-1: EDIT 2 alone, TONE) */
         ui.hot_col = s == S_DX_SOUND ? 3 : s == S_DX_SOUND2 ? 0 : 3; ui.hot_t = 30;
         break;
@@ -2493,7 +2506,7 @@ int main(int argc, char **argv)
         for (s = 0; s < S_COUNT; s++) {
             char name[64];
             uint32_t k;
-            if (s == S_OP_ENV || s == S_OP_LEVEL || (!FELUCCA_FM4 && s >= S_ALG1 && s <= S_ALG8))
+            if (s == S_OP_ENV || s == S_OP_LEVEL || (!FELUCCA_FM4 && s >= S_ALG1 && s <= S_ALG8) || s_gone(s))
                 continue;                           /* (DIGITAL's own screens: FELUCCA_FM4=1 only) */
             snprintf(name, sizeof name, "%s/%s", UI_PALETTES[p].name, S_NAME[s]);
             cur_name = name;
@@ -2518,7 +2531,7 @@ int main(int argc, char **argv)
         for (l = 0; l < 2u; l++)
             for (s = 0; s < S_COUNT; s++) {
                 char name[64], tag[24];
-                if (s == S_OP_ENV || s == S_OP_LEVEL || (!FELUCCA_FM4 && s >= S_ALG1 && s <= S_ALG8))
+                if (s == S_OP_ENV || s == S_OP_LEVEL || (!FELUCCA_FM4 && s >= S_ALG1 && s <= S_ALG8) || s_gone(s))
                     continue;
                 snprintf(tag, sizeof tag, "CUSTOM_%s", UI_PALETTES[LOOKS[l]].name);
                 snprintf(name, sizeof name, "%s/%s", tag, S_NAME[s]);
@@ -2564,7 +2577,7 @@ int main(int argc, char **argv)
             for (p = 0; p < NPALETTES; p++)
                 for (s = 0; s < S_COUNT; s++) {
                     char name[64], tag[24];
-                    if (s == S_OP_ENV || s == S_OP_LEVEL || (!FELUCCA_FM4 && s >= S_ALG1 && s <= S_ALG8))
+                    if (s == S_OP_ENV || s == S_OP_LEVEL || (!FELUCCA_FM4 && s >= S_ALG1 && s <= S_ALG8) || s_gone(s))
                         continue;
                     snprintf(tag, sizeof tag, "LARGE_%s", UI_PALETTES[p].name);
                     snprintf(name, sizeof name, "%s/%s", tag, S_NAME[s]);

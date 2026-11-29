@@ -430,6 +430,12 @@ static void test_medium(void)
         }
     }
     alm_off();
+#if VALLEE_LITE
+    ui_power_on();
+    for (i = 0, ok = 1; i < NPAGES; i++)
+        ok &= PAGES[i].graph != GR_ALEM3 || !page_visible(i);
+    ck("(1.1) no page ALEMBIC 3 (MEDIUM gone; its values stay in a project)", ok);
+#else
     ui_power_on();
     go_title("ALEMBIC 3"); frame();
     ok = cur_page()->graph == GR_ALEM3 && cur_page()->fam == FAM_GLO && cur_page()->id[0] == G_AMED &&
@@ -440,6 +446,7 @@ static void test_medium(void)
     ok &= str_eq(GP[G_AMED].label, "MEDIUM") && str_eq(GP[G_AWEAR].label, "WEAR") && str_eq(GP[G_AWOW].label, "WOW") &&
           GP[G_AMEDB].def == 0 && GP[G_AWEAR].def == 64 && GP[G_AWOW].def == 64;
     ck("the page ALEMBIC 3: MEDIUM BLEND WEAR WOW, on GLO, off by default", ok);
+#endif
     song.g[G_AMED] = 3; song.g[G_AMEDB] = 77; song.g[G_AWEAR] = 99; song.g[G_AWOW] = 12;
     project_save(1);
     alm_off();

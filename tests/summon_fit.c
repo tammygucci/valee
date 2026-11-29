@@ -5,6 +5,13 @@
  * already in the song, between its own parts, is counted only to compare). On the UI test bench (ui_test.c). */
 #define UI_TEST_MAIN ui_test_main
 #include "ui_test.c"
+#if VALLEE_LITE
+int main(void)
+{
+    puts("summon_fit: skipped (Vallée 1.1: no SUMMON)");
+    return 0;
+}
+#else
 static uint32_t pcs_of(uint32_t k, int gated)
 {
     uint32_t i, pc = 0;
@@ -82,3 +89,4 @@ int main(void)
     printf("summon_fit: SUMMON adds no clash to any song ok\n");
     return 0;
 }
+#endif
