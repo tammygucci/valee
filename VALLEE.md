@@ -14,13 +14,14 @@ On top of that it adds:
 - **GEN**: a song generator in twelve styles, which writes ordinary steps you then edit in the sequencer.
 - **Performing the song**: THE SPELL's keys are its parts, in on the bar with a transition; the next part, a new take
   of a part while it plays, and your arrangement recorded as you play it.
-- **SPAMPY's sound**: fifteen synth engines and about two hundred factory sounds, level-matched; a 16-sound drum
-  engine with 35 kits; the FX layer's 27 PUNCH-IN effects.
-- **SUMMON**: an ambient engine of its own: on its EDIT page any key starts a ceremony that calls a being, different
-  every time, which plays its own part in the song's chords and grows over the song, shown as SUMMONER on XENO and AURA on TEEN. One in fifty is a demon, one in fifty an angel.
+- **SPAMPY's sound**: thirteen synth engines and about two hundred factory sounds, level-matched; a 16-sound drum
+  engine with 35 kits, the sampled ones built into the firmware; the FX layer's 27 PUNCH-IN effects.
 - **ALEMBIC**: the whole mix through four effects in a row, DRIVE, MOTION, SPACE and GRAIN, each with a flavour and a
-  BLEND, on two GLO pages drawn as the Alchemist's four vessels; a third page, MEDIUM, plays the whole mix off a
-  cassette, a tape machine, a VHS tape or a record.
+  BLEND, on two GLO pages drawn as the Alchemist's four vessels.
+
+Since 1.1 the `.fwsc` is the whole of Vallée, samples included: it installs from anywhere in one step. SUMMON, ALEMBIC 3
+(MEDIUM), FM6 LAB, the CZ-1 and SID engines and the sampled piano, vibes, flute and sax made room for it; a song that used
+them opens with those tracks on the nearest sound (CZ-1 ANALOG, SID LOFI, SUMMON DRONE).
 
 Vallée's first start sets the look it is made for, once, on a new unit and over Skiff's settings alike: THEME XENO,
 LARGE OFF (its big cards hide the deck and the creatures), ANIM ON, PLAYHEAD THEME, BPM LOCK ON (SELECT on HOME opens
@@ -37,23 +38,19 @@ adapted to Vallée's six tracks. Pick them as any engine (EDIT, then the engine;
 | DIGITAL | 4-operator FM: electric pianos, bells, mallets, FM basses |
 | PHASE | phase distortion (CZ-style): basses, keys, strings, brass |
 | LOFI | chip sounds: game leads, arps, 1-bit beeps |
-| SAMPLE | sampled piano, vibes, flute, sax (the installer writes the samples) |
+| SAMPLE | GM KIT: the sampled drum kit across the keys, one drum a key |
 | VOICE | formant voices: choirs, talkbox |
 | TRIO | stabs and string machines: one key, a whole chord |
 | WHEEL | drawbar organs |
 | FM6 | 6-operator FM: DX-style pianos, basses, strings, bells, the FM-1's own voices |
 | MORPH | wavetables that morph |
 | PROPHET | a five-voice analog polysynth, after the classic |
-| CZ-1 | an eight-step-envelope phase-distortion synth |
-| SID | the C64's sound chip |
 | OBERVAVE | a two-voice-card analog poly, after the classic |
 | DRONE | evolving ambient beds |
-| SUMMON | Vallée's own: see [SUMMON](#summon-a-being-called-from-the-room) |
 | DRUM | 16 sounds a kit (kick, two snares, clap, hats, toms, crash, ride, shaker, conga, cowbell, ...) |
 
 Every factory sound is level-matched to the others, so switching sounds keeps the mix in balance. **DRUM's 35
-kits**: ACOUSTIC, DEEP, TIGHT, BRIGHT and DUST are sampled (the installer writes their samples, with SAMPLE's, to the
-FM-1's sample area after the firmware); the other thirty are synthesised: 808, 909, 606, 80S, VINTAGE, TRAP, DRILL,
+kits**: ACOUSTIC, DEEP, TIGHT, BRIGHT and DUST are sampled (their samples are in the firmware); the other thirty are synthesised: 808, 909, 606, 80S, VINTAGE, TRAP, DRILL,
 BOOMBAP, LO-FI, PHONK, HOUSE, TECHNO, ELECTRO, DISCO, GARAGE, JUNGLE, DUBSTEP, DEMBOW, AMAPIANO, AFRO, SYNTHWV, CHIP,
 GLITCH, INDUSTR, HYPER, AMBIENT, JAZZ, LM-1, LINNDRUM and SYNWAVE. The names say what each sound is modelled on; none
 of those makers' circuits or samples are in here, and Vallée is not affiliated with any of them.
@@ -63,7 +60,7 @@ sound; DRUM: the 808), and the steps, levels, pans and sends stay. The old sound
 
 ## ALEMBIC: the whole mix through four vessels
 
-Tap **GLO** past GLOBAL: **ALEMBIC**, **ALEMBIC 2** and **ALEMBIC 3**. The whole mix (every track, after its own effects) runs
+Tap **GLO** past GLOBAL: **ALEMBIC** and **ALEMBIC 2**. The whole mix (every track, after its own effects) runs
 through four stages, always in this order, like a liquid poured from vessel to vessel:
 
 | Stage | Flavours (the first knob) | What it does |
@@ -91,29 +88,6 @@ through four stages, always in this order, like a liquid poured from vessel to v
   mix to what the tracks already send there.
 - Changing a flavour fades the old one out and the new one in (a few milliseconds), so turning KNOB 1 or 3 while
   playing doesn't click.
-**ALEMBIC 3: MEDIUM.** The whole mix as if played back off an old medium. It comes last, after GRAIN.
-
-| Page | K1 | K2 | K3 | K4 |
-|---|---|---|---|---|
-| ALEMBIC 3 | MEDIUM | BLEND | WEAR | WOW |
-
-- **CASST**: a cassette. Wow and flutter, the top end rolled off, soft saturation, hiss, a little narrower.
-- **TAPE**: a reel-to-reel machine. Barely any wow, the tape's warmth and low-end bump, a faint hiss.
-- **VHS**: a VHS tape's sound. A deep, drifting warble, a narrow band, nearly mono, dropouts now and then.
-- **VINYL**: a record. Its slow warp, crackle and pops, a low rumble.
-
-**BLEND** is how much of all of it you hear (0: off, the mix exactly as without it). **WEAR** is how worn the medium
-is: hiss, crackle and dropouts (50% as the medium is). **WOW** is how much its speed wanders (50% as the medium is, 100%
-twice that). Switched on, the tape winds up to speed in under a second, and back down when switched off. The page draws
-the medium; its reels turn (the record's sheen goes round) while the song plays.
-
-- **Saved with the project.** Songs made before ALEMBIC open with it off, and a Vallée project still opens on Skiff
-  (which ignores these settings).
-- Most of it is Skiff's own effects reused (the INSERT's shapers, sweeps, CRUSH and FILTR, the FX layer's VINYL
-  wobble and crackle, the delay and reverb). New sound code: WOBBL (the chorus line alone) and the tape WOW.
-- **Cost**: nothing while all four BLENDs are 0. All four on costs about as much as an INSERT on all six tracks
-  (tests/alembic_test.c measures it), and SPACE almost nothing (the delay and reverb run anyway). It uses about 3.8 KB
-  of RAM and leaves the memory pool's 8 KB spare untouched.
 
 ## The opening
 
@@ -415,62 +389,6 @@ crystals a crown, sigils a rune ring, herbs vines. Other sounds, other parts, an
 song from the top: the same one. Every PLAY starts a new spell; stopped, the figure stays. With ANIM OFF nothing flies:
 the elements go straight in.
 
-## SUMMON: a being called from the room
-
-SUMMON (engine 15, after NOISE in the lists) is an ambient voice: up to three slow partials per note (VOICES), each a
-sine with a little of its octave, all of them octaves of the note (so they are in whatever chord the note is in),
-with a slight chorus between them (DRIFT, a few cents at most: never out of tune), and brighten as the room comes NEAR. What
-moves it are the FM-1's own signals: the tiny jitter of its timer, and every key, button and MIDI note you play.
-Play and the room comes near; leave it alone and it drifts FAR. (The FM-1 has no radio under Vallée, so it listens to
-itself rather than to Bluetooth.)
-
-Its first EDIT page is the ceremony, **SUMMONER** on XENO and **AURA** on TEEN. **Press any key there** to begin.
-From then on the track plays by itself whenever the song plays; you don't write anything into its steps. It plays
-**only the notes of the chord the song is playing that moment**: it reads the chord from the other tracks (the one
-playing the most notes; drum kits never), takes only its steady core (the root, the third, the fifth; never a 7th,
-9th or tritone), and when the chord changes, what it holds that isn't in the new one lets go and the new root
-sounds. It also listens to every note the other tracks sound: it never starts a note a semitone or a tritone from
-one of theirs, and a note it holds that one of theirs would rub against moves, within a few milliseconds, to the
-chord's nearest note that doesn't (a short one just lets go). Before the song has played
-a chord, it uses the key's triad (the ROOT and SCALE of the first track that has a SCALE, as GEN's songs do; with
-none, the key you pressed, minor). It plays from the octave of the key you pressed, and the key also seeds it: every
-key gives another part and another being. It starts as a drone on the chord's root, then adds its fifth, another of
-its notes, a slow line on its notes, and at the end sparks high up, louder as it goes. (A test plays it against GEN's
-songs in every style, tests/summon_fit.c: it adds no clash to any of them.)
-
-It grows only while the song plays: about 25 seconds a candle, six candles, so the being has formed after about two
-and a half minutes (sooner the more you play the unit). Jump around the song on THE SPELL, go back to the start: as
-long as PLAY runs it keeps growing. STOP pauses it, and the next PLAY carries on. The being forms from its feet up
-across all six candles out of eight signal strands; on TEEN, rings close in around a point instead. When the last
-candle lights, it arrives with a name in the header (`KASHIAX CAME`) and keeps playing its full part. **One in fifty
-is a demon** (red, horned, winged; its partials an octave or two below) and **one in fifty an angel** (gold,
-haloed; its partials octaves above); the header says `A DEMON ANSWERED` or `AN ANGEL ANSWERED`.
-
-**A key on that page while it plays fades it out** (`IT FADED` if the being hadn't come yet, `IT RESTS` if it had);
-the next key starts a new summoning. Putting another sound on its track ends it too.
-
-Nothing of the being shows before the song has formed it: its body builds up plainly, and its name, and whether it
-is a demon or an angel, appear only when the last candle lights.
-
-**You choose its starting point; the song decides what it becomes.** Before you summon, turn **SIGIL** and **SEAL**
-on page 2 (two symbols, each 0..127): each pair is a starting point of its own, and the page shows the two symbols
-as you turn. While it forms, the song shapes it: the note the song plays most and how high it sits push it toward
-one of 42 shapes. The same SIGIL and SEAL over the same song grow the same being; over another song, another (a test
-plays GEN's songs twice each: the same shape every time). Whether it becomes a demon or an angel is chance alone,
-rolled when it forms, 1 in 50 each; no SIGIL and SEAL can make one every time. While it forms, SIGIL and SEAL hold
-(`IT IS FORMING`).
-
-The being is all three numbers together: SIGIL, SEAL and **BEING** (page 2: the shape the song gave it and its
-kind; the song sets it, its knob does nothing: `THE SONG SETS IT`; its card says `NONE`, then the being's name). They are saved with the project and kept when you
-load another SUMMON preset, and the being stands on its track's lane on XENO's HOME. Turning SIGIL or SEAL after it
-has formed starts preparing the next summoning, so the being leaves: the first turn only warns
-(`TURN AGAIN: IT LEAVES`), a second within three seconds lets it go (`THE BEING LEFT`). Page 2 never shows the being
-or its kind, only the two symbols: on XENO the sigil as a glyph and the seal as a glyph in a double ring with marks
-round it; on TEEN flat shapes in its colours (the sigil a shape with a smaller one on it, the seal a knob with a ring
-of lit dots and its pointer). Presets: CALLING, LOW HOST, VIGIL, SEANCE, EMPYREAN.
-
-SUMMON has its own key on the EDIT layer, as every engine.
-
 ## A project to a file (the editor)
 
 On the editor's **Projects** tab each slot (A to D) has **Save to file** and **Load file**, beside LOAD, SAVE and
@@ -484,11 +402,10 @@ complete backup under it still saves and restores everything at once.
 
 ## Room on the FM-1
 
-The FM-1's firmware has to fit a fixed slot of 581,564 bytes. Vallée 1.0's release build measures an image of 534,048
-bytes (about 47 KB under the limit), 96,264 bytes of its 98,304 of RAM, and 323,976 of the 344,064-byte memory pool
-(at least 8 KB of it always kept spare). The sample sets (SAMPLE's piano, vibes, flute and sax, and DRUM's sampled
-kits) don't sit in the firmware: they are one block in the FM-1's sample area, written by the installer after the
-firmware and checked at every start (a block that is missing or from another build plays nothing, never noise).
+The FM-1's firmware has to fit a fixed slot of 581,564 bytes. Vallée 1.1's release build measures an image of about
+580,000 bytes, its sampled drum kit (86 KB) included, so there is very little room left: anything new has to make its
+own room. (1.0 kept 217 KB of samples in the FM-1's sample area instead, written by the installer after the firmware;
+`VALLEE_LITE=0 ./build.sh` still builds that.)
 Only the release has to fit: a development build with Skiff's serial console (`./build.sh`) is bigger, and CI builds
 it last and only warns when it doesn't fit; the tests read one built without the console (`FELUCCA_CDC=0 ./build.sh`).
 Those checks (tools/build.py) are what stand between a too-big build and the unit: a build that doesn't fit stops with
@@ -565,8 +482,8 @@ The ABOUT page and its QR point at this repo (`ui_menu.c`); a fork of your own: 
 | `firmware/src/ui_xeno.c` | XENO's deck and lanes; the creature box |
 | `firmware/src/ui_beast.c` | the creatures: their parts and how a sound picks them |
 | `firmware/src/ui_world.c` | THE SPELL: the song's map, the Alchemist, the figure |
-| `firmware/src/alembic.c` | ALEMBIC: the four stages and MEDIUM on the mix (fx.c `mix_block` calls it) |
-| `firmware/src/ui_pgraph.c` `graph_alembic`, `graph_medium` | ALEMBIC's four vessels; ALEMBIC 3's medium |
+| `firmware/src/alembic.c` | ALEMBIC: the four stages on the mix (fx.c `mix_block` calls it) |
+| `firmware/src/ui_pgraph.c` `graph_alembic` | ALEMBIC's four vessels |
 | `tests/ui_test.c` `test_gen`, `test_beasts`, `test_world` | GEN's tests; the creatures (all different) and the box; THE SPELL |
 | `tests/vallee_stress.c` | the stress test: GEN fuzzed, a monkey on the whole UI, the creatures (ASan + UBSan) |
 | `tests/alembic_test.c` | ALEMBIC's tests |
@@ -576,6 +493,5 @@ The ABOUT page and its QR point at this repo (`ui_menu.c`); a fork of your own: 
 
 Vallée is a fork of Skiff by illuminus5, built on Felucca by Leo Kuroshita (Hügelton Instruments), with the FM-1
 community's work ([SKIFF.md](SKIFF.md#credits) has the full credits). GEN's way of working (genre, seed, energy; OCT+ writes, OCT+ again
-rolls) comes from JIANT FM's GENE by juanjiant-bit; Vallée's generator code and tables are its own. SUMMON's idea (a sound and a being called up by the signals around
-the unit) was inspired by JIANT's SWARM; none of its code is used. GPL-3.0. Not
+rolls) comes from JIANT FM's GENE by juanjiant-bit; Vallée's generator code and tables are its own. GPL-3.0. Not
 affiliated with M-VAVE, or with any artist a style is named after.

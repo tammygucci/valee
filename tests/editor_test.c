@@ -227,8 +227,8 @@ static int preferences(void)
         host_wire[n - 9 - 13] == 0x52 && host_wire[n - 9 - 12] == 1 && host_wire[n - 9 - 11] == 4 &&   /* RATCH */
         host_wire[n - 9 - 10] == 0x4C && host_wire[n - 9 - 9] == 1 && host_wire[n - 9 - 8] == 1 &&   /* 1.1 parameter locks */
         host_wire[n - 9 - 7] == 0x54 && host_wire[n - 9 - 6] == 1 && host_wire[n - 9 - 5] == 0x30 &&  /* (Skiff phase 6) T5, T6 */
-        host_wire[n - 9 - 4] == 0 && host_wire[n - 9 - 3] == 64 && host_wire[n - 9 - 2] == 7 &&        /* ((Vallée, the SPAMPY
-                                                     * sound) light: no PROPHET CZ SID OBERVAVE, 13..16) */
+        host_wire[n - 9 - 4] == 0 && host_wire[n - 9 - 3] == 64 && host_wire[n - 9 - 2] == (VALLEE_LITE ? 4 : 7) &&   /* ((Vallée, the SPAMPY
+                                                     * sound) light: no PROPHET CZ SID OBERVAVE, 13..16; (1.1) 13, 16) */
         host_wire[n - 10] == 0x43 && host_wire[n - 9] == 1 && host_wire[n - 8] == TC_COUNT &&
         host_wire[n - 7] == 0x4B && host_wire[n - 6] == 1 && host_wire[n - 5] == 0 &&    /* (Skiff W3) the kit ((Vallée) none), */
         host_wire[n - 4] == 0x57 && host_wire[n - 3] == 1 && host_wire[n - 2] == 127);   /* TRANSPORT .. PERFORM, (#21) SMP_MIX, (2.0) ties */   /* (Skiff W1) the step's FLAM

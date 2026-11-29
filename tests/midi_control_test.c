@@ -294,8 +294,9 @@ static int cc_map_test(void)
     };
     int bad = 0, ok = 1; uint32_t i, e; int16_t before[P_COUNT];
     midi_test_reset();
-    bad += check("power-on parts: ANALOG, DIGITAL, LOFI, DRUM, SAMPLE, DRUM", trk[0].eng_req == 0u && trk[1].eng_req == ENGI_DIGITAL &&
-                 trk[2].eng_req == 3u && trk[3].eng_req == ENGI_DRUM && trk[4].eng_req == ENGI_SAMPLE && trk[5].eng_req == ENGI_DRUM);
+    bad += check("power-on parts: ANALOG, DIGITAL, LOFI, DRUM, (1.0 SAMPLE) DIGITAL, DRUM", trk[0].eng_req == 0u && trk[1].eng_req == ENGI_DIGITAL &&
+                 trk[2].eng_req == 3u && trk[3].eng_req == ENGI_DRUM &&
+                 trk[4].eng_req == (VALLEE_LITE ? ENGI_DIGITAL : ENGI_SAMPLE) && trk[5].eng_req == ENGI_DRUM);   /* ((1.1) T5 MARIMBA */
     for (i = 0; i < NELEM(COMMON); i++) {
         queued(0xB0, COMMON[i].cc, 127, 1);
         ok &= trk[0].p[COMMON[i].id] == TP[COMMON[i].id].max;
