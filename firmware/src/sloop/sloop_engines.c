@@ -11,8 +11,10 @@
 #include "sloop/eng_trio.c"
 #include "sloop/eng_drawbar.c"
 #include "sloop/eng_prophet.c"
+#if !VALLEE_LITE
 #include "sloop/eng_cz.c"
 #include "sloop/eng_sid.c"
+#endif
 #include "sloop/eng_obervave.c"
 #include "sloop/eng_wavetable.c"
 #include "sloop/eng_drone.c"

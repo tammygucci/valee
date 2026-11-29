@@ -1506,6 +1506,7 @@ static void edit_param(uint32_t slot, int32_t steps)
     const page_t *pg = cur_page();
     const param_desc_t *d;
     int32_t v;
+#if !VALLEE_LITE
     if (pg->scope == SC_ENGINE && ENGINES[TSEL->eng_req % NENGINES] == &ENG_SUMMON && slot < 4u &&
         (pg->id[slot] == P_E5 || ((pg->id[slot] == P_E6 || pg->id[slot] == P_E7) && sm.cer && sm.trk == song.sel))) {
         /* ((Vallée) SUMMON: BEING is the song's; SIGIL and SEAL yours, but not while it forms) */
@@ -1525,6 +1526,7 @@ static void edit_param(uint32_t slot, int32_t steps)
         TSEL->p[P_E5] = 0;
         ui_message("THE BEING LEFT");
     }
+#endif
     if (pg->graph == GR_FEEL) {                           /* (Skiff 2.0) FEEL: CHANCE RATCHET NUDGE TYPE of the selection */
         follow_hold();                                    /* ((1.3) the edited steps stay on the screen) */
         feel_turn(TSEL, slot, steps);
@@ -2817,15 +2819,20 @@ timeout:
     ui_message("SETUP CANCELLED");
 }
 
-#include "ui_fm6.c"                                     /* (FM6 LAB) EDIT > OPERATOR, ALL OPS: FM6's patch */
+#if !VALLEE_LITE
+#include "ui_fm6.c"
+#endif
+                                     /* (FM6 LAB) EDIT > OPERATOR, ALL OPS: FM6's patch */
 
 /* (FM6 LAB) the sheets (ui.c sheet_t): their pages' every hook (the knobs, cards, panel, header, PRESETS, SELECT,
  * SHIFT's map) goes through here */
 static const sheet_t SHEETS[] = {
+#if !VALLEE_LITE
     {GR_FMOP, ENGI_FM6, FM_NWIN, &fm_ui[1], fm_op_knob, fm_op_cards, fm_sig, graph_fm_op, fm_op_title, fm_op_turn,
      "OPERATOR"},
     {GR_FMALL, ENGI_FM6, FM_NWIN, &fm_ui[2], fm_all_knob, fm_all_cards, fm_sig, graph_fm_all, fm_all_title, fm_op_turn,
      "OPERATOR"},
+#endif
     {GR_GEN, SHEET_ANY, GEN_NWIN, &gen.win, gen_knob, gen_cards, gen_sig, graph_gen, gen_title, gen_pick, "STYLE"},   /* (any
                                                                      * engine: SHEET_ANY, ui.c page_visible) */
 };

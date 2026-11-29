@@ -339,10 +339,12 @@ static void voice_start(track_t *t, voice_t *v, uint32_t note, uint32_t vel, int
     /* ((Vallée, the SPAMPY sound) as SPAMPY's voice.c: SLOOP's CZ, SID and PROPHET keep a sounding voice's state on a
      * retrigger or a steal (their oscillators, filters, DC); told nothing, each restarted from silence: a click
      * on every steal (a chord over the last one's tails, a mono line) */
+#if !VALLEE_LITE
     if (e == &ENG_CZ)
         cz_voice_was[(uint32_t)(t - trk) % NPART] = (uint8_t)sounding;
     if (e == &ENG_SID)
         sid_voice_was[(uint32_t)(t - trk) % NPART] = (uint8_t)sounding;
+#endif
     if (e == &ENG_PROPHET)
         p5_voice_was[(uint32_t)(t - trk) % NPART] = (uint8_t)sounding;
     e->note_on(t, v);

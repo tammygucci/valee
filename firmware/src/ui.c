@@ -684,6 +684,10 @@ static int page_visible(uint32_t i)
     uint32_t id = PAGES[i].id[0];
     if (PAGES[i].graph == GR_DXSND)                  /* ((Vallée) DRUM-X's SOUND: retired with it (its page kept: */
         return 0;                                    /* the pages' numbers stay) */
+#if VALLEE_LITE
+    if (PAGES[i].graph == GR_FMOP || PAGES[i].graph == GR_FMALL || PAGES[i].graph == GR_ALEM3)
+        return 0;                                    /* (VALLEE_LITE) FM6 LAB and ALEMBIC 3 gone (their numbers kept) */
+#endif
     if (sh)
         return sh->eng == SHEET_ANY || TSEL->eng_req % NENGINES == sh->eng;   /* ((Vallée) GEN: every one) */
     if (PAGES[i].graph == GR_LANES)

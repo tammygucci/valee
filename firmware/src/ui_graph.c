@@ -2682,7 +2682,13 @@ static void sk_sea(void)
 /* oscilloscope of the output, triggered on a rising zero crossing: a RAISE centre line, the trace 2 px (in silence
  * a flat line on it; MENU > SCREEN OFF keeps it from staying on the panel for hours) */
 #include "ui_world.c"                                /* (Vallée) THE WORLD: HOME on HOME */
-#include "ui_summon.c"                               /* (Vallée) SUMMON's pages: SUMMONER, AURA */
+#if !VALLEE_LITE
+#include "ui_summon.c"
+#define graph_summon_ graph_summon
+#else
+#define graph_summon_(t) ((void)(t))
+#endif
+                               /* (Vallée) SUMMON's pages: SUMMONER, AURA */
 static void graph_scope(uint16_t c)
 {
     static int16_t snap[SCOPE_N];
@@ -2954,7 +2960,7 @@ static void draw_graph(void)
             break;
 #endif
         default:
-            if (pg->scope == SC_ENGINE && ENGINES[t->eng_req % NENGINES] == &ENG_SUMMON) graph_summon(t);   /* (Vallée) */
+            if (pg->scope == SC_ENGINE && ENGINES[t->eng_req % NENGINES] == &ENG_SUMMON) graph_summon_(t);   /* (Vallée) */
             else if ((pg->scope == SC_ENGINE || pg->graph == GR_SMIX) && ENGINES[t->eng_req % NENGINES] == &ENG_SAMPLE &&
                      sample_wave.ready) graph_sample(c);   /* ((#21) SAMPLES: the sample's) */
             else if (pg->scope == SC_ENGINE && t->eng_req % NENGINES == ENGI_FM6) graph_fm6(t, c);   /* EDIT 1 and 2 */

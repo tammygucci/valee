@@ -408,7 +408,10 @@ static __attribute__((noinline)) void alm_post(int32_t *ml, int32_t *mr, uint32_
         pp[2] = 0;
     }
     alm_stage(AS_GRN, ALM_GRN_T[f], pp, ins_mixq(f == 2u ? b * 2 : b * 4), b, ml, mr, n);
-    alm_medium(ml, mr, n);                              /* ((Vallée) MEDIUM: last, the mix off its tape or record */
+#if !VALLEE_LITE
+    alm_medium(ml, mr, n);
+#endif
+                                 /* ((Vallée) MEDIUM: last, the mix off its tape or record */
 }
 
 /* mix_block's calls (the audio ISR's: a call each, the tests and the work here, out of its loops): before the buses on

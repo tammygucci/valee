@@ -1724,7 +1724,10 @@ static __attribute__((noinline)) void seq_nudge(track_t *t, uint32_t period, uin
 
 #include "launch.c"                                 /* Skiff: live pattern switching (the bank's, at launch points) */
 
-#include "summon_play.c"                             /* ((Vallée) SUMMON's being plays its part */
+#if !VALLEE_LITE
+#include "summon_play.c"
+#endif
+                             /* ((Vallée) SUMMON's being plays its part */
 
 static void seq_tick(track_t *t, uint32_t n)
 {

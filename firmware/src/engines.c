@@ -8,7 +8,21 @@ static void *eng_part(const track_t *t);
 #include "dsp.c"
 #include "eng_sample.c"          /* (Vallée: the factory sample block; SPAMPY's sets, phase 1b) */
 #include "eng_drum.c"           /* DRUM: the 8-lane kit (drum_voice.c); (Vallée) SPAMPY's kits: phase 3 */
-#include "eng_summon.c"          /* (Vallée) SUMMON: SUMMONER (XENO), AURA (TEEN) */
+#if !VALLEE_LITE
+#include "eng_summon.c"
+#else                                   /* (VALLEE_LITE) no SUMMON: its hooks elsewhere do nothing */
+#define ENG_SUMMON ENG_FM4_GONE
+static inline void sm_touch(uint32_t n) { (void)n; }
+static inline uint32_t sm_pick(const void *t) { (void)t; return 0; }
+static inline uint32_t sm_id(uint32_t p, uint32_t c) { (void)p; (void)c; return 0; }
+static inline uint32_t sm_sigil(const void *t) { (void)t; return 0; }
+static inline void sm_name(uint32_t s, char *b) { (void)s; b[0] = 0; }
+static inline void sm_play(uint32_t n) { (void)n; }
+static inline int sm_page(void) { return 0; }
+static inline void sm_key(uint32_t n) { (void)n; }
+static inline uint32_t sm_sig(void) { return 0; }
+#endif
+          /* (Vallée) SUMMON: SUMMONER (XENO), AURA (TEEN) */
 #include "sloop/sloop_engines.c"    /* ((Vallée) the SPAMPY sound: SLOOP's engines, as SPAMPY uses them) */
 #include "eng_fm6.c"            /* FM6: 6-operator FM, msfa ported (fm6_core.c, Apache-2.0) */
 /* (fm4_convert.c: DIGITAL -> FM6 conversion retired: SPAMPY plays DIGITAL itself; old DIGITAL tracks map to FM6, core.h) */
@@ -27,8 +41,10 @@ typedef union {
     fm6_note_t fm6[FM6_POLY];
     drw_part_t drawbar;              /* ((Vallée) SLOOP's WHEEL */
     p5_part_t prophet;               /* ((Vallée) SLOOP's engines, sloop/sloop_engines.c: their part state here, as */
+#if !VALLEE_LITE
     cz_part_t cz;                    /* SPAMPY's eng_arena: zeroed by the switch) */
     sid_part_t sid;
+#endif
     obv_part_t obervave;
 #if FELUCCA_SLICE
     int16_t slice[SLC_NV][SLC_RB];   /* SLICE's reverse windows */
@@ -56,11 +72,12 @@ static void *eng_part(const track_t *t)
     return &eng_mem[k];
 }
 /* ((Vallée) SLOOP's engines ask for their part's state by the part's number (SPAMPY's engines.c accessors) */
-_Static_assert(sizeof(eng_mem_t) >= sizeof(obv_part_t) && sizeof(eng_mem_t) >= sizeof(cz_part_t) &&
-               sizeof(eng_mem_t) >= sizeof(p5_part_t) && sizeof(eng_mem_t) >= sizeof(sid_part_t), "SLOOP's parts");
+_Static_assert(sizeof(eng_mem_t) >= sizeof(obv_part_t) && sizeof(eng_mem_t) >= sizeof(p5_part_t), "SLOOP's parts");
 static p5_part_t *p5_part(uint32_t p) { return p < NPART ? (p5_part_t *)eng_part(&trk[p]) : 0; }
+#if !VALLEE_LITE
 static cz_part_t *cz_part(uint32_t p) { return (cz_part_t *)eng_part(&trk[p % NPART]); }
 static sid_part_t *sid_part(uint32_t p) { return (sid_part_t *)eng_part(&trk[p % NPART]); }
+#endif
 static obv_part_t *obv_part(uint32_t p) { return (obv_part_t *)eng_part(&trk[p % NPART]); }
 static uint32_t eng_size(const track_t *t)            /* its area's bytes (the engine switch zeroes them) */
 {
@@ -102,13 +119,21 @@ static const engine_t *const ENGINES[NENGINES] = {
     &ENG_WAVETABLE,              /* 11 MORPH (ENGI_NOISE) */
     &ENG_FM4_GONE,               /* 12: reserved (SLICE) */
     &ENG_PROPHET,                /* 13 */
+#if VALLEE_LITE
+    &ENG_FM4_GONE, &ENG_FM4_GONE,
+#else
     &ENG_CZ,                     /* 14 */
     &ENG_SID,                    /* 15 */
+#endif
     &ENG_OBERVAVE,               /* 16 */
     &ENG_FM4_GONE,               /* 17: reserved (MORPH's second number in SPAMPY) */
     &ENG_DRONE,                  /* 18 */
     &ENG_DRUM,                   /* 19 (ENGI_DRUM, Vallée) */
+#if VALLEE_LITE
+    &ENG_FM4_GONE,
+#else
     &ENG_SUMMON,                 /* 20 (ENGI_SUMMON, Vallée) */
+#endif
 };
 
 #include "sloop/sloop_presets.c"   /* ((Vallée, the SPAMPY sound) SPAMPY's preset map and level trims */
@@ -149,11 +174,15 @@ static const char *snd_missing(const track_t *t, uint32_t *code)
  * engine indices, never DIGITAL's reserved 1 (with FELUCCA_FM4 it follows FM6). The indices stay as they are (the
  * stores and the protocol hold them); only this table orders them */
 static const uint8_t ENGINE_ORDER[NENG_SHOWN] = {
+#if VALLEE_LITE
+    0, ENGI_PROPHET, ENGI_OBERVAVE, 6, 9, 1, 3, 2, 5, 7, ENGI_NOISE, ENGI_DRONE, ENGI_DRUM, 4,
+#else
     0, ENGI_PROPHET, ENGI_OBERVAVE, 6, 9, 1, ENGI_CZ, 3, 2, 5, 7, ENGI_NOISE, ENGI_DRONE,   /* ((Vallée) SPAMPY's
                                   * engines, the most used first: the EDIT layer's keys hold the first 15) */
     ENGI_SUMMON,                 /* (Vallée) SUMMON */
     ENGI_DRUM,                   /* DRUM */
     ENGI_SID, 4,                 /* SID, SAMPLE (2 and 1 of SPAMPY's sounds): PRESETS' ENG knob, not the EDIT layer's keys */
+#endif
 };
 
 /* the engines one can pick (engine 1 only with FELUCCA_FM4), in ENGINE_ORDER: eng_ok(e), the n-th of them

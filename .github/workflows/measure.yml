@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# (Vallée, measuring only) Build the lite firmware (VALLEE_LITE=1: no SUMMON, ALEMBIC 3, FM6 LAB, CZ-1, SID; the drum
+# samples built in) with the FM-1's own toolchain and report its size against the app slot. Publishes nothing.
+name: Vallée lite size
+
+on:
+  push:
+    branches: ["measure/**"]
+  workflow_dispatch:
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    env:
+      JIELI_TOOLCHAIN: ${{ github.workspace }}/../jieli/toolchain
+      AC79_SDK: ${{ github.workspace }}/../fw-AC79_AIoT_SDK
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld xz-utils
+          pip3 install --break-system-packages Pillow fonttools || pip3 install Pillow fonttools
+
+      - name: JieLi toolchain and AC79 SDK
+        run: |
+          tools/get_toolchain.sh "$(dirname "$JIELI_TOOLCHAIN")"
+          for try in 1 2 3 4; do
+            git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
+              https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git "$AC79_SDK" && break
+            rm -rf "$AC79_SDK"; [ "$try" = 4 ] && exit 1; sleep $((try * 20))
+          done
+
+      - name: Samples (CC0)
+        run: '[ -d assets/samples-cc0 ] || python3 tools/fetch_cc0.py'
+
+      - name: Current firmware (for comparison)
+        run: |
+          ./build.sh --release 1.0.2 2>&1 | tee build-full.log
+          rm -rf build/gen build/gen_samples*.cache
+
+      - name: Lite firmware
+        run: VALLEE_LITE=1 ./build.sh --release 1.1 2>&1 | tee build-lite.log
+
+      - name: Sizes
+        if: always()
+        run: |
+          echo "## Sizes" >> "$GITHUB_STEP_SUMMARY"
+          for f in build-full.log build-lite.log; do
+            echo "### $f" >> "$GITHUB_STEP_SUMMARY"
+            grep -E "^(app|package|samples)|exceeds|FAIL" "$f" | sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY" || true
+          done
+          ls -l build/release-1.1/ >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true

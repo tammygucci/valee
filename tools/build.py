@@ -224,7 +224,9 @@ def write_smk_ldr(ota):
 
 def build_app():
     flags = [*CFLAGS, *BOARD_DEFS[BOARD], "-Ifirmware/hal", "-Ifirmware/src", "-Ibuild/gen",
-             "-DSMP_FACT_FLASH=1",   # (Vallée) the factory samples read from the sample area (eng_sample.c)
+             *(["-DSMP_FACT_FLASH=0", "-DVALLEE_LITE=1"] if os.environ.get("VALLEE_LITE") == "1" else
+               ["-DSMP_FACT_FLASH=1"]),   # (Vallée) the factory samples read from the sample area (eng_sample.c);
+             # (VALLEE_LITE) built into the firmware
              # ((Vallée, the SPAMPY sound) as SPAMPY's build: the FM-1's FPU for PROPHET's float kernels (no soft-float
              # helpers are linked), fused multiply-adds off so they round as SPAMPY's do
              "-mcpu=r3", "-mfprev1", "-ffp-contract=off"]
@@ -321,7 +323,7 @@ def check(img, syms, dis, rt):
             if 0xFFC00000 <= val < 0xFFD00000:
                 errors.append(f"reference to ROM address {val:#010x}")
     if len(img) > APP_SLOT:
-        errors.append(f"image {len(img)} B exceeds the app slot")
+        errors.append(f"image {len(img)} B exceeds the app slot ({APP_SLOT} B) by {len(img) - APP_SLOT} B")
 
     def sym(name):
         mm = re.search(r"^([0-9a-f]+) .*\s" + name + r"$", syms, re.M)

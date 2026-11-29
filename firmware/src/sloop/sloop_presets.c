@@ -129,7 +129,9 @@ static const struct { uint8_t e; const char *name; int8_t trim; } VALLEE_TRIM[] 
     {ENGI_OBERVAVE, "SWEEP PAD", 17},
     {ENGI_OBERVAVE, "TAPE KEYS", 17},
     {ENGI_OBERVAVE, "UNISON LD", 16},
+#if !VALLEE_LITE
     {ENGI_SID, "SID STRINGS", 11},
+#endif
 };
 static int16_t sloop_trim_of(uint32_t e, uint32_t k)
 {

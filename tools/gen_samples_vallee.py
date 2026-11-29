@@ -11,6 +11,7 @@ and DARK SAX after SPAMPY's. Every set plays itself (SMP_SET_ORIG: no aliases). 
 data to the sample area.
 """
 import importlib.util
+import os
 import re
 import subprocess
 import sys
@@ -111,8 +112,49 @@ def main(out):
                                  ) + out_s[b:]
     out_s = ("/* (Vallée, the SPAMPY sound) tools/gen_samples_vallee.py: SPAMPY's sets (tools/spampy/gen_samples.py) and "
              "Vallée's SAX in set 3 */\n") + out_s
+    if os.environ.get("VALLEE_LITE") == "1":
+        out_s = lite(out_s)
     Path(out).write_text(out_s)
     print(f"samples (Vallée): SPAMPY {len(spd)} B + SAX {len(sax_data)} B = {len(newdata)} B, {nsets} sets, {n} sounds")
+
+
+def lite(out_s):
+    """(VALLEE_LITE) only PERC, the drum kit (the sampled kits, GM KIT): its zones first, its data alone; the other sets
+    empty, the SAMPLE sounds but GM KIT gone"""
+    a, b = section(out_s, "static const smp_set_t SMP_SETS[] = {")
+    sets = re.findall(r'\{"([A-Z ]+)", (\d+), (\d+)\}', out_s[a:b])
+    perc = [i for i, s in enumerate(sets) if s[0] == "PERC"][0]
+    z0, nz = int(sets[perc][1]), int(sets[perc][2])
+    zs = zones(out_s)[z0:z0 + nz]
+    d = data(out_s)
+    offs = [int(z.split(",")[0]) for z in zs]
+    lo = min(offs)
+    hi = max(int(z.split(",")[0]) + (int(z.split(",")[1]) + 1) // 2 for z in zs)
+    newdata = d[lo:hi]
+    moved = []
+    for z in zs:
+        f = [x.strip() for x in z.split(",")]
+        f[0] = str(int(f[0]) - lo)
+        moved.append(", ".join(f))
+    m = re.search(r"static const uint8_t SMP_DATA\[(\d+)\] = \{(.*?)\};", out_s, re.S)
+    rows = ",\n".join(", ".join(str(x) for x in newdata[i:i + 32]) for i in range(0, len(newdata), 32))
+    out_s = out_s[:m.start()] + f"static const uint8_t SMP_DATA[{len(newdata)}] = {{\n{rows}\n}};" + out_s[m.end():]
+    a, b = section(out_s, "static const smp_zone_t SMP_ZONES[] = {")
+    out_s = out_s[:a] + "static const smp_zone_t SMP_ZONES[] = {\n" + "".join(f"    {{{z}}},\n" for z in moved) + "};\n" + out_s[b:]
+    sets = [(n, "0", "0") if i != perc else (n, "0", str(nz)) for i, (n, _, _) in enumerate(sets)]
+    sets = [("EMPTY", z, c) if c == "0" else (n, z, c) for n, z, c in sets]
+    a, b = section(out_s, "static const smp_set_t SMP_SETS[] = {")
+    out_s = out_s[:a] + "static const smp_set_t SMP_SETS[] = {\n" + "".join(
+        f'    {{"{n}", {z}, {c}}},\n' for n, z, c in sets) + "};\n" + out_s[b:]
+    names = ", ".join(f'"{n}"' for n, _, _ in sets)
+    out_s = re.sub(r"#define SMP_SET_NAMES_INIT .*\n", f"#define SMP_SET_NAMES_INIT {names}\n", out_s)
+    out_s = re.sub(r"static const char \*const SMP_SET_NAMES\[\] = \{.*?\};", f"static const char *const SMP_SET_NAMES[] = {{{names}}};", out_s)
+    a, b = section(out_s, "static const preset_t SMP_PRESET_TABLE[] = {")
+    keep = [r for r in out_s[a:b].splitlines() if re.match(r'\s*\{"GM KIT"', r)]
+    out_s = out_s[:a] + "static const preset_t SMP_PRESET_TABLE[] = {\n" + "\n".join(keep) + "\n};\n" + out_s[b:]
+    out_s = re.sub(r"#define SMP_NPRESETS \d+", f"#define SMP_NPRESETS {len(keep)}", out_s)
+    print(f"samples (VALLEE_LITE): PERC alone, {len(newdata)} B, {nz} zones")
+    return out_s
 
 
 if __name__ == "__main__":

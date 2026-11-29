@@ -80,7 +80,11 @@ _Static_assert(NTRK <= 8 && NPART < VOICES_1CORE && VOICES_2CORE <= NVOICE * NPA
 #define ENGI_WAVETABLE 17u       /* reserved: MORPH plays from 11 (SPAMPY's catalogue) */
 #define ENGI_DRONE 18u
 #define ENGI_FM6 9u              /* FM6 (eng_fm6.c) */
-#define NENG_SHOWN 17u           /* the engines one can pick: PRESETS, the EDIT layer, the editor (engines.c ENGINE_ORDER) */
+#if VALLEE_LITE
+#define NENG_SHOWN 14u
+#else
+#define NENG_SHOWN 17u
+#endif
 #define UP_SLOTS 32u             /* user presets (upreset.c) */
 #define NELEM(a) (sizeof(a) / sizeof((a)[0]))
 
