@@ -369,7 +369,7 @@ static const engine_t ENG_SAMPLE = {
     .name = "SAMPLE",
     .page_title = {"SET", "TONE"},
     .edit = {
-        {"SET", SMP_ALL_NAMES, 0, SMP_PICK_MAX, 0, F_ENUM, 0},
+        {"SET", SMP_ALL_NAMES, 0, SMP_PICK_MAX, VALLEE_LITE ? 7 : 0, F_ENUM, 0},   /* ((Vallée 1.1) PERC: the one set */
         {"PITCH", 0, -24, 24, 0, F_SEMI, 0},
         {"BITS", 0, 0, 127, 0, F_INT, 0},
         {"LOOP", N_ONOFF_E, 0, 1, 1, F_ENUM, 0},

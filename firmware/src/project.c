@@ -661,32 +661,35 @@ static int proj_engines_ok(const project_t *q)
     return 1;
 }
 #if VALLEE_LITE
-/* (Vallée 1.1) a track on a sound 1.1 no longer has: the CZ-1 and SID engines, SUMMON, a SAMPLE set whose samples are
- * gone (piano, vibes, flute, sax): the nearest engine's first sound (CZ-1 -> ANALOG, SID -> LOFI, SUMMON -> DRONE, the
- * SAMPLE sets -> FM6's), as a retired SLICE track goes to FM6: its level, pan, sends, steps and the rest kept */
-static void proj_lite_to(project_t *q, uint32_t k, uint32_t e)
+/* (Vallée 1.1) an engine 1.1 no longer has (CZ-1, SID, SUMMON) -> the nearest one: CZ-1 ANALOG, SID LOFI, SUMMON
+ * DRONE; anything else as it is */
+static uint32_t eng_v11(uint32_t e)
 {
-    uint32_t i;
-    for (i = 0; i < P_COUNT; i++)
-        if (!param_kept(i))
-            q->t[k].p[i] = param_desc_of(e, i)->def;
-    q->t[k].engine = (uint8_t)e;
-    q->t[k].preset = 0;
-    if (e == ENGI_FM6)
-        memcpy(q->fm6[k], FM6_INIT, FM6_PACKED);
+    return e == ENGI_CZ ? ENGI_ANALOG : e == ENGI_SID ? 3u : e == ENGI_SUMMON ? ENGI_DRONE : e;
 }
+/* a project's tracks and its entries' sounds on those engines: mapped as proj_from_skiff maps Skiff's (the new
+ * engine's first sound, its values at the new engine's defaults; the mix, the steps and the rest kept). A SAMPLE track
+ * on a set whose samples are gone stays SAMPLE (the plain tone and its notice, as ever) */
 static void proj_lite(project_t *q)
 {
-    uint32_t k, e, changed = 0;
-    for (k = 0; k < NTRK; k++) {
-        e = q->t[k].engine;
-        if (e == ENGI_CZ || e == ENGI_SID || e == ENGI_SUMMON) {
-            proj_lite_to(q, k, e == ENGI_CZ ? 0u : e == ENGI_SID ? 3u : ENGI_DRONE);
+    uint32_t t, e, i, ne, changed = 0;
+    for (t = 0; t < NTRK; t++) {
+        ne = eng_v11(q->t[t].engine);
+        if (ne != q->t[t].engine) {
+            q->t[t].engine = (uint8_t)ne;
+            for (i = P_E0; i < P_COUNT && i < P_E0 + 8u; i++)
+                q->t[t].p[i] = param_desc_of(ne, i)->def;
+            q->t[t].preset = PROJ_NEW_ENG;
+            q->t[t].user = 0;
             changed = 1;
-        } else if (e == 4u && (uint32_t)q->t[k].p[P_E0] % SMP_NALL < SMP_NSETS &&
-                   !SMP_SETS[(uint32_t)q->t[k].p[P_E0] % SMP_NALL].nz) {
-            proj_lite_to(q, k, ENGI_FM6);
-            changed = 1;
+        }
+        for (e = 0; e < NENT; e++) {
+            uint8_t *s = q->snd[t][e];
+            if (s[0] && !(s[0] & 128u) && (ne = eng_v11(s[0] - 1u)) != s[0] - 1u) {   /* a factory sound: engine + 1 */
+                s[0] = (uint8_t)(ne + 1u);
+                s[1] = (uint8_t)eng_first_sound(ne);
+                changed = 1;
+            }
         }
     }
     if (changed)

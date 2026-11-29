@@ -508,6 +508,21 @@ static int test_sound_loads(void)
         bad += check("(2.0, #20) a user sound's name over a save and a load; its slot erased since: none", ok20);
     }
     ui_power_on();
+#if VALLEE_LITE
+    {   /* ((Vallée 1.1) SAMPLE: PERC alone (the drum kit, built into the firmware) and its one sound, GM KIT; SET
+         * starts there */
+        const param_desc_t *sd = &ENGINES[ENGI_SAMPLE]->edit[0];
+        uint32_t k;
+        int ok = ENGINES[ENGI_SAMPLE]->npresets == 1u && preset_shown(ENGI_SAMPLE) == 1u && SMP_NALIAS == 0u &&
+                 str_eq(ENGINES[ENGI_SAMPLE]->presets[0].name, "GM KIT") && preset_orig(ENGINES[ENGI_SAMPLE], 0) == 0;
+        bad += check("(1.1) SAMPLE: GM KIT alone", ok);
+        ok = SMP_NSETS == 8u && sd->max == SMP_PICK_MAX && sd->def == 7 && str_eq(sd->names[7], "PERC") &&
+             SMP_SETS[7].nz && smp_fact_ok;
+        for (k = 0; k < 7u; k++)
+            ok &= str_eq(sd->names[k], "EMPTY") && !SMP_SETS[k].nz;
+        bad += check("(1.1) SAMPLE SET: PERC at 7 (the default), built in and checked; the others empty", ok);
+    }
+#else
     {   /* ((Vallée, the SPAMPY sound) SAMPLE: SPAMPY's sets (Vallée's SAX in its empty set 3) and five sounds; every
          * set plays itself, no alias (the knob shows SPAMPY's EMPTY slots as SPAMPY does) */
         static const char *const SND[5] = {"VIBES", "LOFI FLUTE", "GM KIT", "SAX", "DARK SAX"};
@@ -523,6 +538,7 @@ static int test_sound_loads(void)
             ok &= enum_orig(sd, (int32_t)k) == (int32_t)k;
         bad += check("SAMPLE SET: SPAMPY's eight, SAX at 3, PERC at 7; each plays itself, the knob steps one by one", ok);
     }
+#endif
 #if FELUCCA_LEGACY                             /* ((2.0) the converter's: 2.0 reads no record of before) */
     host_legacy_sample_perc(t);                /* SAMPLE PERC (SET 4, retired after 1.0.2): every load gives DRUM */
     t->preset = 4;                             /* a project written before the factory removal */
@@ -566,7 +582,9 @@ static int test_sound_loads(void)
     bad += check("factory preset 4 of another engine stays that engine's", t->eng_req == 0u && t->preset == 4u);
     set_engine_of(t, ENGI_SAMPLE);
     apply_preset_to(t, SMP_SET_PERC);             /* SAMPLE preset 4 (once PERC): the editor's PRESET, a favourite */
-#if !FELUCCA_LEGACY
+#if !FELUCCA_LEGACY && VALLEE_LITE
+    bad += check("(1.1) SAMPLE preset 4: GM KIT (its one sound)", t->eng_req == ENGI_SAMPLE && t->preset == 0u);
+#elif !FELUCCA_LEGACY
     bad += check("(2.0) SAMPLE preset 4: DARK SAX ((Vallée) SPAMPY's fifth sound)", t->eng_req == ENGI_SAMPLE && t->preset == 4u);
 #else
     bad += check("SAMPLE preset 4 (once PERC): DRUM's kit", t->eng_req == ENGI_DRUM && t->preset == 0u && perc_kit(t) &&
@@ -2211,9 +2229,11 @@ static int test_product_ux(void)
     press(B_GLO); frames(320); ok &= str_eq(cur_page()->title, "GLOBAL");
     press(B_GLO); frames(320); ok &= str_eq(cur_page()->title, "ALEMBIC");      /* ((Vallée) its two pages) */
     press(B_GLO); frames(320); ok &= str_eq(cur_page()->title, "ALEMBIC 2");
+#if !VALLEE_LITE
     press(B_GLO); frames(320); ok &= str_eq(cur_page()->title, "ALEMBIC 3");
+#endif
     press(B_GLO); ok &= cur_page()->graph == GR_TRK;
-    bad += check("(U3) GLO cycles MIXER > DELAY > REVERB > CHORUS > GLOBAL > ALEMBIC > ALEMBIC 2 > ALEMBIC 3 > MIXER", ok);
+    bad += check("(U3) GLO cycles MIXER > DELAY > REVERB > CHORUS > GLOBAL > ALEMBIC > ALEMBIC 2 > ((1.0) ALEMBIC 3 >) MIXER", ok);
     go_home(); hold(B_SEQ);
     bad += check("(U2) long SEQ anywhere: the SEQ TOOLS map (a peek), no page", ui.home && !ui.layer);
     ui_power_on(); open_family(FAM_EDIT);
@@ -2904,6 +2924,7 @@ static int engine_cycle(const char *const *want, uint32_t n)   /* EDIT tapped fr
     return ok;
 }
 /* (FM6 LAB) EDIT > OPERATOR and ALL OPS: every byte of an FM6 track's patch from the knobs (ui_fm6.c) */
+#if !VALLEE_LITE
 static int test_fm6_lab(void)
 {
     int bad = 0, ok;
@@ -3022,11 +3043,16 @@ static int test_fm6_lab(void)
     }
     return bad;
 }
+#endif
 
 static int test_edit_cycle(void)
 {
     static const char *const CYC_A[] = {"EDIT 1", "EDIT 2", "FILTER", "VOICE", "VOICE 2", "EDIT 1"};   /* ((Vallée) FILTER) */
+#if VALLEE_LITE                                    /* ((Vallée 1.1) FM6 LAB gone: no OPERATOR, ALL OPS */
+    static const char *const CYC_F[] = {"EDIT 1", "EDIT 2", "VOICE", "VOICE 2", "EDIT 1"};
+#else
     static const char *const CYC_F[] = {"EDIT 1", "EDIT 2", "OPERATOR", "ALL OPS", "VOICE", "VOICE 2", "EDIT 1"};
+#endif
     static const char *const CYC_D[] = {"EDIT 1", "EDIT 2", "OP1 ENV", "OP2 ENV", "OP3 ENV", "OP4 ENV",
                                         "OP LEVEL", "VOICE", "VOICE 2", "EDIT 1"};
     int bad = 0, ok;
@@ -3051,7 +3077,7 @@ static int test_edit_cycle(void)
     }
 #else
     set_engine_of(TSEL, ENGI_DIGITAL);
-    bad += check("EDIT cycle (engine 1 asked for: FM6, DIGITAL retired): EDIT 1 EDIT 2 OPERATOR ALL OPS VOICE VOICE 2 EDIT 1",
+    bad += check("EDIT cycle (engine 1 asked for: FM6, DIGITAL retired): EDIT 1 EDIT 2 (OPERATOR ALL OPS) VOICE VOICE 2 EDIT 1",
                  TSEL->eng_req == ENGI_FM6 && engine_cycle(CYC_F, NELEM(CYC_F)));
     (void)CYC_D;
 #endif
@@ -3060,6 +3086,7 @@ static int test_edit_cycle(void)
         static const char *const CYC_K[] = {"EDIT 1", "LANES", "LANE MIX", "EDIT 1"};   /* ((Vallée) SPAMPY's: KIT alone */
         set_engine_of(TSEL, ENGI_DRUM);
         bad += check("EDIT cycle (DRUM): EDIT 1 (KIT) LANES (2.0) LANE MIX, EDIT 1", engine_cycle(CYC_K, NELEM(CYC_K)));
+#if !VALLEE_LITE
         {   /* ((Vallée, the SPAMPY sound) CZ-1: its EDIT 1 has no knob ("-" x 4), so it is not shown */
             static const char *const CYC_CZ[] = {"EDIT 2", "VOICE", "VOICE 2", "EDIT 2"};
             set_engine_of(TSEL, ENGI_CZ);
@@ -3067,6 +3094,7 @@ static int test_edit_cycle(void)
                          engine_cycle(CYC_CZ, NELEM(CYC_CZ)));
             set_engine_of(TSEL, ENGI_DRUM);
         }
+#endif
         go_title("LANES"); frame();
         ok = TSEL->p[P_LN5] == 127;
         ui.lane = 0;                                 /* ((Vallée) the grid's lane may be past the 8 LANES edits (3b) */
@@ -3582,10 +3610,17 @@ static int test_quick_layers(void)
     key_up(white(eng_rank(2))); frame();
     key_down(white(1)); key_up(white(1)); frame();
     ok &= TSEL->eng_req == ENGI_PROPHET;                /* ((Vallée) G3: PROPHET, second in ENGINE_ORDER) */
+#if VALLEE_LITE
+    key_down(white(12)); key_up(white(12)); frame();
+    ok &= TSEL->eng_req == ENGI_DRUM;                   /* ((Vallée 1.1) the 13th engine key: DRUM; SAMPLE the 14th */
+    key_down(white(13)); key_up(white(13)); frame();
+    ok &= TSEL->eng_req == 4u;
+#else
     key_down(white(13)); key_up(white(13)); frame();
     ok &= TSEL->eng_req == ENGI_SUMMON;                 /* (the key before the last engine key: SUMMON) */
     key_down(white(14)); key_up(white(14)); frame();
     ok &= TSEL->eng_req == ENGI_DRUM;                   /* (the last engine key: DRUM; SID, SAMPLE: PRESETS' ENG) */
+#endif
     ok &= !memcmp(TSEL->step, before.step, sizeof before.step) && TSEL->p[P_SLEN] == before.p[P_SLEN] &&
           TSEL->p[P_SLCR] == SL_STUT;
     btn_up(B_EDIT); frame();
@@ -3618,6 +3653,7 @@ static int test_quick_layers(void)
     ok = TSEL->eng_req == eng_step(0, 1);
     btn_up(B_EDIT); frame();
     bad += check("  KNOB 1: the next engine", ok);
+#if !VALLEE_LITE                                       /* ((1.1) SAMPLE has one sound: no list to step */
     {                                                   /* #124: SAMPLE's alias (1 = PIANO) is not a stop on KNOB 2 */
         uint32_t tot, n, c0, c1, c2, seen = 0, alias = 0;
         set_engine_of(TSEL, ENGI_SAMPLE); go_home(); frame();
@@ -3648,6 +3684,7 @@ static int test_quick_layers(void)
         btn_up(B_EDIT); frame();
         bad += check("  #124 SAMPLE: KNOB 2 right VIBES, LOFI FLUTE, GM KIT (No. 1 2 3), both ways round the list", ok);
     }
+#endif
     song.playing = 0;
     lay_combo(B_EDIT, white(LY_INIT));
     ok = ui.confirm == CF_INIT_SOUND;
@@ -4376,8 +4413,13 @@ static int test_fm6_charts(void)
  * ((2.0) The conversions with FELUCCA_LEGACY alone: 2.0 keeps such a user preset as OLD FORMAT, engine 1 asked for is FM6) */
 static int test_fm4_retired(void)   /* ((Vallée, the SPAMPY sound) the engine list: SPAMPY's, DIGITAL among them */
 {
+#if VALLEE_LITE                                    /* ((Vallée 1.1) no CZ-1, SUMMON, SID */
+    static const char *const ORDER[] = {"ANALOG", "PROPHET", "OBERVAVE", "TRIO", "FM6", "DIGITAL", "LOFI",
+                                        "PHASE", "VOICE", "WHEEL", "MORPH", "DRONE", "DRUM", "SAMPLE"};
+#else
     static const char *const ORDER[] = {"ANALOG", "PROPHET", "OBERVAVE", "TRIO", "FM6", "DIGITAL", "CZ-1", "LOFI",
                                         "PHASE", "VOICE", "WHEEL", "MORPH", "DRONE", "SUMMON", "DRUM", "SID", "SAMPLE"};
+#endif
     int bad = 0, ok = 1;
     uint32_t i, k, e, total, seen = 0, all = 0, last = 0xFFu, n = 0;
     for (e = 0; e < NENGINES; e++)
@@ -6084,7 +6126,9 @@ static int test_layer_lock(void)
     press(B_GLO); frames(400);
     ok &= str_eq(cur_page()->title, "REVERB") && !ui.lock && !ui.layer;
     press(B_GLO); frames(400); press(B_GLO); frames(400); press(B_GLO); frames(400);   /* (CHORUS, GLOBAL, (Vallée) */
-    press(B_GLO); frames(400); press(B_GLO); frames(400); press(B_GLO);                  /* ALEMBIC 1, 2, 3, MIXER) */
+    press(B_GLO); frames(400);                                                           /* ALEMBIC 2, (1.0) 3, MIXER) */
+    if (!VALLEE_LITE) { press(B_GLO); frames(400); }
+    press(B_GLO);
     btn_down(B_GLO); frames(500);
     ok &= ui.layer == LAYER_GLO && !ui.lock;
     btn_up(B_GLO); frame();
@@ -8090,6 +8134,7 @@ static int test_u4(void)
         page_pos(ti);
         bad += check("U4 L5: the header names the page (EDIT 1 on ANALOG: OSC), the footer only where (1/5: (Vallée) FILTER; ENV 1/2)",
                      ok && str_eq(page_head(), "ENV") && str_eq(ti, "1/2"));   /* ((2.0) ENV ENV 2: ENV DEST is MOD's) */
+#if !VALLEE_LITE
         set_engine_of(TSEL, ENGI_FM6);                  /* (#7) a sheet counts as any page (was SELECT: ROWS) */
         TSEL->engine = TSEL->eng_req;
         go_page(GR_FMOP); frame();
@@ -8099,6 +8144,7 @@ static int test_u4(void)
         page_pos(ti);
         ok &= str_eq(ti, "4/6");
         bad += check("#7 the sheets show where they are: FM6 OPERATOR 3/6, ALL OPS 4/6 ((Vallée) DRUM-X's SOUND retired)", ok);
+#endif
     }
     ui_power_on();                                      /* F7: no silent dead ends */
     ui_prefs |= PREF_BPM_LOCK;                          /* (SELECT: the pages) */
@@ -8262,10 +8308,10 @@ static int test_u3(void)
     ui_power_on();                                      /* N6: GLO's count */
     press(B_GLO); frame();
     page_title(ti);
-    ok = str_eq(ti, "MIXER 1/8");                        /* ((Vallée) ALEMBIC's three: 8) */
+    ok = str_eq(ti, VALLEE_LITE ? "MIXER 1/7" : "MIXER 1/8");   /* ((Vallée) ALEMBIC's three: 8; (1.1) two: 7) */
     press(B_GLO); frame();
     page_title(ti);
-    bad += check("U3 N6: GLO's pages counted as one: MIXER 1/8, DELAY 2/8", ok && str_eq(ti, "DELAY 2/8"));
+    bad += check("U3 N6: GLO's pages counted as one: MIXER 1/7 (1.0: 8), DELAY 2/7", ok && str_eq(ti, VALLEE_LITE ? "DELAY 2/7" : "DELAY 2/8"));
     ui_power_on();                                      /* R8: the unit's TUNE */
     song.g[G_TUNE] = 7;
     project_save(1);
@@ -10623,6 +10669,7 @@ static int test_gen(void)
 #define UI_TEST_MAIN main
 #endif
 /* ((Vallée) SUMMON's page 2: SIGIL and SEAL are yours before it forms, held while it forms; BEING is the song's) */
+#if !VALLEE_LITE
 static int test_summon_knobs(void)
 {
     int bad = 0;
@@ -10660,6 +10707,7 @@ static int test_summon_knobs(void)
                  trk[2].p[P_E6] == a + 1);
     return bad;
 }
+#endif
 
 int UI_TEST_MAIN(void)
 {
@@ -10751,7 +10799,9 @@ int UI_TEST_MAIN(void)
     bad += test_browse_no_pattern();
     bad += test_name();
     bad += test_edit_cycle();
+#if !VALLEE_LITE
     bad += test_fm6_lab();
+#endif
 #if FELUCCA_SLICE
     bad += test_slices();
     bad += test_samples_page();
@@ -10773,7 +10823,9 @@ int UI_TEST_MAIN(void)
     bad += test_screen_off();
     bad += test_playhead_line();
     bad += test_fm6_charts();
+#if !VALLEE_LITE
     bad += test_summon_knobs();
+#endif
 #if FELUCCA_FM4
     bad += test_fm_charts();                        /* (DIGITAL's charts: built with FELUCCA_FM4=1 only) */
 #else

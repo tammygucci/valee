@@ -1118,7 +1118,11 @@ int main(void)
         static project_t a, c;
         static project_store_t st;
         static const uint8_t SK[NTRK] = {0, 12, 10, 15, 9, 1};    /* ANALOG FM6 DRUM SUMMON PHYS DIGITAL (Skiff's) */
+#if VALLEE_LITE                                    /* ((Vallée 1.1) SUMMON gone: DRONE's first sound */
+        static const uint8_t NE[NTRK] = {0, ENGI_FM6, ENGI_DRUM, ENGI_DRONE, ENGI_FM6, ENGI_FM6};
+#else
         static const uint8_t NE[NTRK] = {0, ENGI_FM6, ENGI_DRUM, ENGI_SUMMON, ENGI_FM6, ENGI_FM6};
+#endif
         proj_era_off = 1;                               /* (written as Skiff wrote it) */
         memset(&a, 0, sizeof a);
         for (t = 0; t < NTRK; t++) {
@@ -1133,7 +1137,8 @@ int main(void)
         proj_era_off = 0;
         ok = ok && proj_import(&c, &st, (int)PROJ_STORE3);
         for (t = 0; t < NTRK; t++) {
-            int kept = SK[t] == 12u || SK[t] == 15u;     /* ((Vallée) DRUM no longer: SPAMPY's kits */
+            int kept = SK[t] == 12u || (SK[t] == 15u && !VALLEE_LITE);   /* ((Vallée) DRUM no longer: SPAMPY's kits;
+                                                         * (1.1) SUMMON no longer */
             ok &= c.t[t].engine == NE[t] && eng_allowed(t, c.t[t].engine);
             ok &= kept ? c.t[t].preset == a.t[t].preset && !memcmp(c.t[t].p, a.t[t].p, sizeof a.t[t].p)
                        : c.t[t].preset == PROJ_NEW_ENG && c.t[t].p[P_E0] == param_desc_of(NE[t], P_E0)->def &&

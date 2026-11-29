@@ -453,7 +453,7 @@ static const gstyle_t GSTY[GS_N] = {
       {{E_MORPH, "VECTOR PAD"}, {E_VOICE, "CHOIR AAH"}, {E_OBV, "AIR CHOIR"}},   /* ((Vallée) SPAMPY's sounds */
       {{E_DIGITAL, "TUBE BELL"}, {E_DIGITAL, "KALIMBA"}, {E_DIGITAL, "MUSIC BOX"}},
       {{E_DRUM, "AMBIENT"}, {E_DRUM, "LO-FI"}, {0, 0}},
-      {{E_DIGITAL, "GLASS PAD"}, {E_SAMPLE, "LOFI FLUTE"}, {E_DIGITAL, "CELESTA"}},
+      {{E_DIGITAL, "GLASS PAD"}, {E_ANALOG, "PAN FLUTE"}, {E_DIGITAL, "CELESTA"}},   /* ((Vallée 1.1) LOFI FLUTE gone */
       {{E_DRUM, "AMBIENT"}, {0, 0}, {0, 0}}},
      2, 127, 12, 82, 60, 0, {30, 80, 70, 40, 70, 40}, {0, 20, 50, 0, 50, 0}, 0, 0, 0},
     /* STEELY */
@@ -470,7 +470,7 @@ static const gstyle_t GSTY[GS_N] = {
     {116, 124, 4, 2, 0, {1, 8, 3, 10}, 3, 1, YAC_D, YAC_L, 2, 3, YAC_DR, &YAC_PC, YAC_B, YAC_C, YAC_L_, XC_PAD, 64, 84,
      {{{E_DIGITAL, "FM BASS"}, {E_FM6, "DX BASS 2"}, {E_ANALOG, "FUNK BASS"}},
       {{E_DIGITAL, "M1 PIANO"}, {E_DIGITAL, "RHODES"}, {E_DIGITAL, "FM GRAND"}},   /* ((Vallée) SPAMPY's sounds */
-      {{E_VOICE, "SOUL OOH"}, {E_SAMPLE, "SAX"}, {E_ANALOG, "JP8 BRASS"}},
+      {{E_VOICE, "SOUL OOH"}, {E_OBV, "HORN SECT"}, {E_ANALOG, "JP8 BRASS"}},   /* ((Vallée 1.1) SAX gone */
       {{E_DRUM, "LINNDRUM"}, {E_DRUM, "ACOUSTIC"}, {E_DRUM, "LM-1"}},
       {{E_ANALOG, "JUNO STRINGS"}, {E_VOICE, "M1 STRINGS"}, {E_ANALOG, "SYN BRASS"}},
       {{E_DRUM, "JAZZ"}, {0, 0}, {0, 0}}},
