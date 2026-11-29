@@ -18,13 +18,13 @@
 <p align="center">
   <a href="https://tammygucci.github.io/valee/webapp/installer/brand/vallee_demo.mp4"><img src="web/brand/poster.jpg" alt="Watch the demo" width="420"></a>
   <a href="https://tammygucci.github.io/valee/webapp/installer/brand/vallee_perform.mp4"><img src="web/brand/poster_perform.jpg" alt="Watch a performance" width="420"></a>
-  <br><a href="https://tammygucci.github.io/valee/webapp/installer/brand/vallee_summon.mp4"><img src="web/brand/poster_summon.jpg" alt="Watch SUMMON" width="420"></a>
-  <br><sub>The demo, a live performance and SUMMON (click to play)</sub>
+  <br><sub>The demo and a live performance (click to play)</sub>
 </p>
 
-> **Vallée 1.0: a new sound.** Every synth engine, factory sound and drum kit is new in 1.0 (SPAMPY's), along with
-> the FX layer's 27 effects and ALEMBIC's MEDIUM. Songs from 0.9 open, but their tracks move to the new engines'
-> sounds. Back up anything you care about first (the installer does this for you), and please
+> **Vallée 1.1: one package.** The sampled drum kits are now inside the firmware, so Vallée installs in one step
+> from anywhere, The Firmware Hub included. To make room, SUMMON, ALEMBIC's MEDIUM, FM6 LAB, the CZ-1 and SID engines
+> and the sampled piano, vibes, flute and sax are gone; a song that used them opens with those tracks on the nearest
+> sound. Back up anything you care about first (the installer does this for you), and please
 > [report what you find](https://github.com/tammygucci/valee/issues/new/choose). You can always go back: see
 > [Going back](#going-back) below.
 
@@ -78,22 +78,19 @@ By the end of the song he has built a figure that comes from your sounds and you
 ### ALEMBIC: the whole mix through four vessels
 
 A chain on the master mix: **DRIVE** (soft, hard, fold, fuzz), **MOTION** (phaser, flanger, chorus, wobble),
-**SPACE** (echo, reverb or both) and **GRAIN** (tape wow, dust, crush, filter), then **MEDIUM**, the whole mix
-played off a cassette, a tape machine, a VHS tape or a record. Each stage has a BLEND knob, and BLEND 0 switches that
+**SPACE** (echo, reverb or both) and **GRAIN** (tape wow, dust, crush, filter). Each stage has a BLEND knob, and BLEND 0 switches that
 stage off completely. On screen they're four flasks, filled as far as each BLEND and moving
 with the sound.
 
 ### The sound (new in 1.0)
 
-- **Fifteen synth engines** from SPAMPY and SLOOP: ANALOG, DIGITAL, PHASE, LOFI, SAMPLE, VOICE, TRIO, WHEEL, FM6,
-  MORPH, PROPHET, CZ-1, SID, OBERVAVE and DRONE, with about two hundred factory sounds, all level-matched.
+- **Thirteen synth engines** from SPAMPY and SLOOP: ANALOG, DIGITAL, PHASE, LOFI, SAMPLE, VOICE, TRIO, WHEEL, FM6,
+  MORPH, PROPHET, OBERVAVE and DRONE, with about two hundred factory sounds, all level-matched.
 - **35 drum kits** of 16 sounds each: five sampled (ACOUSTIC, DEEP, TIGHT, BRIGHT, DUST) and thirty synthesised, from
   808, 909 and LINNDRUM to TRAP, AMAPIANO and JAZZ.
 - **27 effects on the FX layer** (SPAMPY's PUNCH-IN FX): loops, stutters, reverse, tape stop, freeze, filters, kills,
   echo and more, in time with the song.
-- **SUMMON**, an ambient engine. Press any key on its EDIT page and it plays its own part in the song's chords, never against them, growing
-  fuller over the song while candles light and a being forms, a different one for every key and every time (SUMMONER
-  on XENO, AURA on TEEN). One in fifty is a demon; one in fifty an angel. Another key fades it out.
+- **GM KIT** on SAMPLE: the sampled kit across the keys, one drum per key, to play by hand.
 
 ### Its own look
 
@@ -117,10 +114,8 @@ At your own risk, as with any FM-1 firmware. You can always go back.
    computer.
 2. Connect the FM-1 by USB (straight into the computer, not through a hub) and follow the page.
 
-After the firmware, the installer writes Vallée's built-in samples (the sampled drum kits and SAMPLE's sounds),
-about 30 seconds more. **Installed another way** (The Firmware Hub, M-Flasher, the `.fwsc` file): then open the
-[Vallée editor](https://tammygucci.github.io/valee/webapp/editor/), connect, and press **Write factory samples** on
-its Samples page, or the sampled drum kits and SAMPLE's sounds stay silent. Coming from Skiff or Vallée 0.9: your projects open, each track's sound moved to the nearest
+Since 1.1 the `.fwsc` is the whole of Vallée, samples included, so it installs the same way from
+[The Firmware Hub](https://thefirmwarehub.com/firmware/valle/), M-Flasher or the file itself. Coming from Skiff or Vallée 0.9: your projects open, each track's sound moved to the nearest
 new engine, its steps and mix kept. The same page can take the FM-1 back to the official M-VAVE firmware.
 
 **If the FM-1 won't start:** Vallée leaves Skiff's update loader, recovery and save formats untouched, so
@@ -159,7 +154,7 @@ FM-1 community ([full credits](SKIFF.md#credits)). Its sound since 1.0 is
 **[SPAMPY](https://github.com/Spampy-Droid/SPAMPY-0.0-r949)** by Spampy-Droid, built on
 **[SLOOP](https://github.com/isod89/sloop-fm1)** by isod89, itself a Felucca fork. GEN's way of working (genre, seed, energy) comes from
 **GENE** in [JIANT FM](https://github.com/juanjiant-bit/JIANT) by juanjiant-bit, while Vallée's generator code is
-its own. SUMMON was inspired by the idea of **SWARM** in JIANT; none of its code is used. If Vallée is useful to you, please [support Felucca's author](https://github.com/sponsors/hugelton).
+its own. If Vallée is useful to you, please [support Felucca's author](https://github.com/sponsors/hugelton).
 
 ## Licence
 
