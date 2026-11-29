@@ -5,8 +5,7 @@
 # (tools/film/compose.py), encoded with ffmpeg:
 #   tour     web/brand/vallee_demo.mp4 + poster.jpg            (tools/film/film.mjs: GEN, the sounds, THE SPELL, ALEMBIC, TEEN)
 #   perform  web/brand/vallee_perform.mp4 + poster_perform.jpg (tools/film/perform.mjs: a song written, then played live)
-#   summon   web/brand/vallee_summon.mp4 + poster_summon.jpg   (tools/film/summon.mjs: SUMMON, XENO)
-# Run from anywhere after the emulator's build: tools/film/make.sh [tour|perform|summon|all] (default all). Writes build/film*/;
+# Run from anywhere after the emulator's build: tools/film/make.sh [tour|perform|all] (default all). Writes build/film*/;
 # copy the results into web/brand/ to publish them.
 set -e
 cd "$(dirname "$0")/../.."
@@ -28,7 +27,4 @@ case "${1:-all}" in
 esac
 case "${1:-all}" in
     perform|all) film vallee_perform perform.mjs build/film_perform "One press" poster_perform.jpg ;;
-esac
-case "${1:-all}" in
-    summon|all) film vallee_summon summon.mjs build/film_summon "The being arrives" poster_summon.jpg ;;
 esac
