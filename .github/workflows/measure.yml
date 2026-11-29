@@ -68,7 +68,7 @@ jobs:
             grep -nE "FAIL|fail|Error|error:|not ok|differs|changed" tests.log | grep -v " ok$" | head -80 | sed 's/^/    /'
           } >> "$GITHUB_STEP_SUMMARY" || true
 
-      - name: The test package on branch test-build (not a release: the hub and the site never see it)
+      - name: "The test package on branch test-build (not a release; the hub and the site never see it)"
         if: success()
         run: |
           mkdir -p /tmp/tb && cp build/release-$REL/vallee.fwsc build/release-$REL/SHA256SUMS /tmp/tb/
